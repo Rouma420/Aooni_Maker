@@ -56,7 +56,7 @@
 <!-- ============ ホーム画面 ============ -->
 <div id="home">
   <input id="hName" type="text" maxlength="8" placeholder="名前" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="名前">
-  <button id="hTitle" type="button">称号</button>
+  <input id="hTitle" type="text" maxlength="3" placeholder="称号" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="称号">
   <button id="hSet" aria-label="設定">
     <svg width="38" height="38" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M3 7h24M3 15h24M3 23h24"/></svg>
   </button>
@@ -128,20 +128,6 @@
       <div id="dbgMsg"></div>
     </div>
     <div class="hubClose"><button class="box" id="dbgClose">閉じる</button></div>
-  </div>
-</div>
-
-<!-- ============ 称号ダイアログ ============ -->
-<div id="ttlDlg">
-  <div class="dlg hub">
-    <div id="ttlHub">
-      <div class="dt">称号</div>
-      <div class="sc">
-        <button class="box hubBtn" id="ttlOfficial" type="button">称号：オフ</button>
-        <input id="ttlText" type="text" maxlength="3" placeholder="称号（1〜3文字）" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="称号">
-      </div>
-      <div class="hubClose"><button class="box" id="ttlClose" type="button">閉じる</button></div>
-    </div>
   </div>
 </div>
 

@@ -1804,7 +1804,13 @@ button.mimg {
   border:2px solid #fff;
   border-radius:0;
   font:var(--fw-b) calc(20 * var(--u)) system-ui,sans-serif;
-  cursor:pointer;
+  text-align:center;
+  outline:0;
+  -webkit-user-select:text;
+  user-select:text;
+}
+#hTitle::placeholder {
+  color:#888;
 }
 
 #ttlHub .hubBtn.on {
