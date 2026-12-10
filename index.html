@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>青鬼メーカー</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ ゲーム画面（ステージ：閉じタグはファイル末尾） ============ -->
+<div id="stage">
+  <canvas id="game"></canvas>
+
+  <!-- HUD（プレイ中の表示） -->
+  <div id="hud">
+    <div class="hp" id="hL1">青鬼<b id="hOni">0</b>体</div>
+    <div class="hp" id="hL2"><span>青鬼追加まで</span><b id="hNext">00:00</b></div>
+    <div id="hC">
+      <span class="s">残り</span>
+      <div class="hr"><b id="hRem">000</b><span class="s">秒</span></div>
+      <span class="s">/<i id="hTot">240</i></span>
+    </div>
+    <div class="hp" id="hR1"><button id="menuBtn">ホームに戻る</button></div>
+    <div class="hp" id="hR2"><span id="hText"></span></div>
+  </div>
+
+<!-- ※ 以下の画面はすべて #stage の子要素（元のHTMLどおり。#stage はファイル末尾で閉じる） -->
+
+<!-- ============ エディタ ============ -->
+<button id="edMenuBtn">メニュー</button>
+<div id="edMenuBg"></div>
+<div id="edMenu"></div>
+<div id="ed"></div>
+
+<!-- 画像クロップ -->
+<div id="crop">
+  <div id="cropInfo"></div>
+  <div class="cw"><canvas id="cropCv"></canvas></div>
+  <div class="cb">
+    <button class="tl" id="cropNo">やめる</button>
+    <button class="tl" id="cropOk" style="background:#8af;color:#000;border-color:#8af">決定</button>
+  </div>
+</div>
+
+<!-- ============ タイトル画面 ============ -->
+<div id="title" class="on">
+  <button id="tDbg" style="display:none">デバッグ設定</button>
+  <button id="tSet" aria-label="設定">
+    <svg width="38" height="38" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M3 7h24M3 15h24M3 23h24"/></svg>
+  </button>
+  <video id="tVid" muted loop playsinline webkit-playsinline></video>
+  <div class="tap"><span>TAPでスタート</span></div>
+</div>
+
+<!-- ============ ホーム画面 ============ -->
+<div id="home">
+  <input id="hName" type="text" maxlength="8" placeholder="名前" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="名前">
+  <button id="hTitle" type="button">称号</button>
+  <button id="hSet" aria-label="設定">
+    <svg width="38" height="38" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M3 7h24M3 15h24M3 23h24"/></svg>
+  </button>
+  <div class="hWrap">
+    <button id="hSkin" aria-label="スキン変更"><svg viewBox="0 0 240 124" aria-hidden="true"><ellipse cx="120" cy="74" rx="118" ry="46" fill="#0a1f3d"/><ellipse cx="120" cy="62" rx="118" ry="46" fill="#14325c"/><ellipse cx="120" cy="62" rx="98" ry="37" fill="none" stroke="#3ddcc8" stroke-width="9" pathLength="100" stroke-dasharray="22 3" stroke-dashoffset="23.5"/><ellipse cx="120" cy="62" rx="60" ry="22" fill="#3ddcc8"/></svg><canvas id="hChar"></canvas></button>
+    <div class="hSplit">
+      <button id="hEdit">作る</button>
+      <button id="hPlay">遊ぶ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ マップ一覧 ============ -->
+<div id="maps">
+  <div class="topBar" id="mTop">
+    <button class="box back" id="mClose" aria-label="戻る">戻る</button>
+  </div>
+  <div class="tt">マップ一覧</div>
+  <div id="mList"></div>
+  <div id="mMsg"></div>
+  <button class="mb sub" id="mNew">＋ 新しいマップ</button>
+  <button class="mb sub" id="mBack">ホームへ</button>
+</div>
+
+<!-- ============ 演出（作業中・カウントダウン・導入・リザルト） ============ -->
+<div id="work">
+  <div class="wt">作業中</div>
+  <div class="wb"><i></i></div>
+</div>
+
+<div id="rdy">
+  <div id="rdyT"></div>
+</div>
+
+<div id="intro">
+  <div class="ib">
+    <div id="introT"></div>
+    <button id="introOk" type="button">OK</button>
+  </div>
+</div>
+
+<div id="over">
+  <div class="ovMid">
+    <div class="ovDead" id="ovT">死亡</div>
+    <div class="ovBox">
+      <div class="ovH">ゲームリザルト</div>
+      <div class="ovR"><span id="ovL">生存時間</span><span><b id="oTime">0</b> 秒</span></div>
+    </div>
+  </div>
+  <div class="ovBtns">
+    <button class="mb" id="oRetry">リトライ</button>
+    <button class="mb sub" id="oHome">ホームへ戻る</button>
+  </div>
+</div>
+
+<!-- ============ デバッグダイアログ ============ -->
+<div id="dbgDlg">
+  <div class="dlg">
+    <div class="dt">デバッグ設定</div>
+    <div class="sc">
+      <div class="dbtn"><button class="box" id="invSet">無敵モード：オフ</button></div>
+      <div class="dbtn"><button class="box" id="wpSet">自分の壁貫通：オフ</button></div>
+      <div class="dbtn"><button class="box hbBtn" id="hbSet">ヒットボックス表示：オフ</button></div>
+      <div class="dbtn"><button class="box" id="hbLvSet">弾幕の当たり判定：ノーマル</button></div>
+      <div class="dbtn"><button class="box" id="dataExport">全データを書き出し</button></div>
+      <div class="dbtn"><button class="box" id="dataImport">全データを読み込み</button></div>
+      <input type="file" id="dataFile" accept=".json,application/json" style="display:none">
+      <div class="dbtn"><button class="box" id="allDel">全データを削除</button></div>
+      <div id="dbgMsg"></div>
+    </div>
+    <div class="hubClose"><button class="box" id="dbgClose">閉じる</button></div>
+  </div>
+</div>
+
+<!-- ============ 称号ダイアログ ============ -->
+<div id="ttlDlg">
+  <div class="dlg hub">
+    <div id="ttlHub">
+      <div class="dt">称号</div>
+      <div class="sc">
+        <button class="box hubBtn" id="ttlOfficial" type="button">称号：オフ</button>
+        <input id="ttlText" type="text" maxlength="3" placeholder="称号（1〜3文字）" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="称号">
+      </div>
+      <div class="hubClose"><button class="box" id="ttlClose" type="button">閉じる</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 基本設定ダイアログ ============ -->
+<div id="sfxDlg">
+  <div class="dlg hub" id="setDlg">
+    <div id="setHub">
+      <div class="dt">基本設定</div>
+      <div class="sc">
+        <button class="box hubBtn" data-p="tv">タイトル画面設定</button>
+        <button class="box hubBtn" data-p="bgm">BGM設定</button>
+        <button class="box hubBtn" data-p="se">SE設定</button>
+        <button class="box hubBtn" data-p="gim">ギミック画像設定</button>
+        <button class="box hubBtn" data-p="dbg">デバッグ設定</button>
+        <div id="hubMsg"></div>
+      </div>
+      <div class="hubClose"><button class="box" id="sfxClose">閉じる</button></div>
+    </div>
+    <div id="setSub">
+      <div class="dt" id="subTitle"></div>
+      <div class="sc">
+        <div id="tvBox" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div id="gimBox" style="display:flex;flex-direction:column;gap:10px"></div>
+        <div id="sndLists" style="display:flex;flex-direction:column;gap:16px"></div>
+        <div id="seLists" style="display:flex;flex-direction:column;gap:16px"></div>
+        <div id="sfxMsg"></div>
+      </div>
+      <div class="hubClose"><button class="box" id="subBack">閉じる</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ メニュー（スキン／青鬼／弾幕一覧） ============ -->
+<div id="menu">
+  <div class="topBar">
+    <button class="box back" id="close" aria-label="戻る">戻る</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-t="skin">スキン一覧</button>
+    <button class="tab" data-t="oni">青鬼一覧</button>
+    <button class="tab" data-t="bullet">弾幕一覧</button>
+  </div>
+
+  <div class="hd">
+    <div class="sb">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8af" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+      <input id="q" type="text" placeholder="名前を入力" autocomplete="off">
+    </div>
+    <button class="box" id="favOnly" type="button" aria-label="お気に入りのみ表示" aria-pressed="false">
+      <svg width="26" height="24" viewBox="0 0 32 30"><path d="M16 28C5 20 2 14 2 9.5 2 5.5 5 3 8.5 3 11.5 3 14.5 4.8 16 7.5 17.5 4.8 20.5 3 23.5 3 27 3 30 5.5 30 9.5 30 14 27 20 16 28z"/></svg>
+    </button>
+    <label class="box" title="画像を追加">＋<input type="file" id="file" accept="image/*"></label>
+  </div>
+
+  <div id="msg"></div>
+
+  <div id="nameBar">
+    <input id="nameIn" type="text" maxlength="30" placeholder="名前を決める">
+    <button class="box" id="nameOk">決定</button>
+    <button class="box" id="nameNo">やめる</button>
+  </div>
+
+  <!-- 詳細ダイアログ -->
+  <div id="detail">
+    <div class="dlg">
+      <input class="dt" id="dtName" type="text" maxlength="30" autocomplete="off">
+      <div class="dartw">
+        <div class="dart" id="dtArt"></div>
+        <button class="favBtn setBtn" id="dtSetBtn" type="button" aria-label="設定">
+          <svg viewBox="0 0 30 30" width="28" height="28"><path d="M3 7h24M3 15h24M3 23h24"/></svg>
+        </button>
+        <button class="favBtn" id="dtFav" type="button" aria-label="お気に入り">
+          <svg viewBox="0 0 32 30" width="30" height="28"><path d="M16 28C5 20 2 14 2 9.5 2 5.5 5 3 8.5 3 11.5 3 14.5 4.8 16 7.5 17.5 4.8 20.5 3 23.5 3 27 3 30 5.5 30 9.5 30 14 27 20 16 28z"/></svg>
+        </button>
+      </div>
+      <div class="szw">
+        <div></div>
+        <div>
+          <div class="szl">弾幕の当たり判定</div>
+          <div class="sz" data-k="hb">
+            <button class="box" data-s="1">ミニ</button>
+            <button class="box" data-s="2">ノーマル</button>
+            <button class="box" data-s="3">ドデカ</button>
+          </div>
+        </div>
+      </div>
+      <div class="dbtn">
+        <button class="box" id="dtDel">削除</button>
+        <button class="box" id="dtUse">スキンを使う</button>
+      </div>
+      <div class="hubClose"><button class="box" id="dtClose">閉じる</button></div>
+    </div>
+  </div>
+
+  <!-- 詳細：設定ダイアログ -->
+  <div id="dtSet">
+    <div class="dlg">
+      <div class="dt">設定</div>
+      <div class="sc">
+        <div>
+          <div class="szl">キャラの大きさ</div>
+          <div class="sz" data-k="scale">
+            <button class="box" data-s="1">1倍</button>
+            <button class="box" data-s="1.5">1.5倍</button>
+            <button class="box" data-s="2">2倍</button>
+          </div>
+        </div>
+        <div>
+          <div class="szl">画像の大きさ</div>
+          <div class="sz" data-k="ds">
+            <button class="box" data-s="1">1倍</button>
+            <button class="box" data-s="1.5">1.5倍</button>
+            <button class="box" data-s="2">2倍</button>
+          </div>
+        </div>
+      </div>
+      <div class="hubClose"><button class="box" id="dtSetClose">閉じる</button></div>
+    </div>
+  </div>
+
+  <!-- 一覧グリッド -->
+  <div class="main">
+    <div id="grid"></div>
+    <div class="side">
+      <button class="box" id="up" aria-label="上へ">
+        <svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 5L33 18H7zM20 21L33 34H7z" fill="#fff"/></svg>
+      </button>
+      <button class="box" id="down" aria-label="下へ">
+        <svg width="40" height="40" viewBox="0 0 40 40"><path d="M7 6H33L20 19zM7 22H33L20 35z" fill="#fff"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- #stage の閉じタグ（元のHTMLでは末尾で閉じている） -->
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
