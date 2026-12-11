@@ -7129,7 +7129,7 @@ function drawPlayerName() {
   ctx.textAlign = 'left';
   ctx.font = 'bold ' + f + 'px system-ui,sans-serif';
   const nw = pName ? ctx.measureText(pName).width : 0;
-  const bpx = Math.round(f * .3), bh = Math.round(f * 1.3), gap = pName ? Math.round(f * .25) : 0;
+  const bpx = Math.round(f * .2), bh = Math.round(f * 1.08), gap = pName ? Math.round(f * .25) : 0;
   const bw = showT ? ctx.measureText(pTitle).width + bpx * 2 : 0;
   // 名前は常にキャラの中央。称号は名前の右に付ける（名前の位置は動かない）
   let x = Math.round(player.x - nw / 2);
@@ -7155,8 +7155,7 @@ function drawPlayerName() {
     ctx.closePath();
     ctx.fill();
     ctx.fillStyle = '#fff';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(pTitle, bx + bpx, by + bh / 2); // 背景の中央に文字を配置
+    ctx.fillText(pTitle, bx + bpx, t); // 名前と同じ文字サイズ・同じ高さ
   }
   ctx.restore();
 }
@@ -7169,18 +7168,30 @@ $('hName').oninput = () => {
   dbPut('pname', { v }).catch(() => {
   });
 };
+const updOfficial = () => {
+  $('ttlOfficial').textContent = '称号：' + (pOfficial ? 'オン' : 'オフ');
+  $('ttlOfficial').classList.toggle('on', pOfficial);
+  $('ttlText').value = pTitle;
+};
+$('hTitle').onclick = () => {
+  updOfficial();
+  $('ttlDlg').classList.add('on');
+};
+$('ttlClose').onclick = () => $('ttlDlg').classList.remove('on');
+$('ttlOfficial').onclick = () => {
+  pOfficial = !pOfficial;
+  updOfficial();
+  saveTitle();
+};
 function saveTitle() {
   dbPut('pbadge', { o: pOfficial ? 1 : 0, t: pTitle }).catch(() => {
   });
 }
-// ホームの称号欄に直接入力（文字があれば称号オン、空ならオフ）
-$('hTitle').value = pOfficial ? pTitle : '';
-$('hTitle').oninput = () => {
-  const v = Array.from($('hTitle').value.replace(/[\r\n]/g, '')).slice(0, 3).join('');
-  if (v !== $('hTitle').value)
-    $('hTitle').value = v;
+$('ttlText').oninput = () => {
+  const v = Array.from($('ttlText').value.replace(/[\r\n]/g, '')).slice(0, 3).join('');
+  if (v !== $('ttlText').value)
+    $('ttlText').value = v;
   pTitle = v;
-  pOfficial = v.length > 0;
   saveTitle();
 };
 dbGet('pbadge').then(c => {
@@ -7188,7 +7199,6 @@ dbGet('pbadge').then(c => {
     pOfficial = c.o === 1;
     if (typeof c.t === 'string')
       pTitle = Array.from(c.t).slice(0, 3).join('');
-    $('hTitle').value = pOfficial ? pTitle : '';
   }
 }).catch(() => {
 });
