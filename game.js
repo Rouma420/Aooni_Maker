@@ -95,6 +95,7 @@ function setMapSize(w, h) {
   cut(jz);
   cut(ice);
   cut(dts);
+  cut(slows);
   cut(vns);
   cut(wps);
   tri.forEach(cut);
@@ -231,6 +232,7 @@ function clampStarts() {
     pcol.delete(k);
     goals.delete(k);
     dts.delete(k);
+    slows.delete(k);
     vns.delete(k);
     wps.delete(k);
     sws.delete(k);
@@ -308,6 +310,16 @@ function setDt(key, v) {
   else
     dts.set(key, v);
 }
+function setSl(key, v) {
+  const old = slows.get(key);
+  if (old === v)
+    return;
+  logCell('l', key, old);
+  if (v === undefined)
+    slows.delete(key);
+  else
+    slows.set(key, v);
+}
 function setVn(key, v) {
   const old = vns.get(key);
   if (old === v)
@@ -373,7 +385,7 @@ function revertLog(entries) {
       start = e.old;
       continue;
     }
-    const M = e.t === 't' ? tiles : e.t === 'o' ? onis : e.t === 'p' ? pcol : e.t === 'c' ? ocol : e.t === 'r' ? pat : e.t === 'q' ? starts : e.t === 'g' ? goals : e.t === 'w' ? sws : e.t === 'u' ? sts : e.t === 'v' ? pps : e.t === 'j' ? jls : e.t === 'z' ? jz : e.t === 'i' ? ice : e.t === 'd' ? dts : e.t === 'n' ? vns : e.t === 'x' ? wps : (typeof e.t === 'string' && e.t[0] === 'a') ? tri[+e.t.slice(1)] : lay[e.t];
+    const M = e.t === 't' ? tiles : e.t === 'o' ? onis : e.t === 'p' ? pcol : e.t === 'c' ? ocol : e.t === 'r' ? pat : e.t === 'q' ? starts : e.t === 'g' ? goals : e.t === 'w' ? sws : e.t === 'u' ? sts : e.t === 'v' ? pps : e.t === 'j' ? jls : e.t === 'z' ? jz : e.t === 'i' ? ice : e.t === 'd' ? dts : e.t === 'l' ? slows : e.t === 'n' ? vns : e.t === 'x' ? wps : (typeof e.t === 'string' && e.t[0] === 'a') ? tri[+e.t.slice(1)] : lay[e.t];
     if (e.old === undefined)
       M.delete(e.key);
     else
@@ -878,10 +890,10 @@ function renderEd() {
   else if (colMode) {
     const ch = document.createElement('div');
     ch.style.cssText = 'display:none;flex:1 0 100%;color:#8af;font:calc(13 * var(--u))/1.4 system-ui,sans-serif';
-    ch.textContent = { sneak: '△（' + LN(cl) + '）：キャラの足元がこのマスより上なら画像が手前、下なら後ろに表示されます', player: '', oni: '青鬼の当たり判定：✕の場所は青鬼が通れません', start: '', ostart: '', goal: 'ゴール：プレイヤーがこのマスに入るとクリアになります', ice: '滑るマス：乗ると止まれるまで滑り続け、その間は操作できません', wp: 'ワープマス：同じ番号のタイルに乗ると、同じ番号の別のタイルへ移動します（3つ以上は番号順に巡回）。青鬼・石像もワープ。プレイ中は透明', dt: '死ぬマス：プレイ中は透明。プレイヤーが乗ると死亡します（編集中は赤く表示）', vn: '消えるマス：プレイ中は透明。青鬼がこのマスに入ると消えます（編集中は紫で表示）', sw: 'スイッチ：通れないマス。隣から1秒押し続けると、同じ番号の牢屋がすべて開閉します', jl: '牢屋：閉じている間は、プレイヤーも青鬼も通れません' }[colMode];
+    ch.textContent = { sneak: '△（' + LN(cl) + '）：キャラの足元がこのマスより上なら画像が手前、下なら後ろに表示されます', player: '', oni: '青鬼の当たり判定：✕の場所は青鬼が通れません', start: '', ostart: '', goal: 'ゴール：プレイヤーがこのマスに入るとクリアになります', ice: '滑るマス：乗ると止まれるまで滑り続け、その間は操作できません', wp: 'ワープマス：同じ番号のタイルに乗ると、同じ番号の別のタイルへ移動します（3つ以上は番号順に巡回）。青鬼・石像もワープ。プレイ中は透明', sl: '減速：プレイヤーがこのマスの上にいる間、移動速度が50%遅くなります（プレイ中は透明）', dt: '死ぬマス：プレイ中は透明。プレイヤーが乗ると死亡します（編集中は赤く表示）', vn: '消えるマス：プレイ中は透明。青鬼がこのマスに入ると消えます（編集中は紫で表示）', sw: 'スイッチ：通れないマス。隣から1秒押し続けると、同じ番号の牢屋がすべて開閉します', jl: '牢屋：閉じている間は、プレイヤーも青鬼も通れません' }[colMode];
     const nm = document.createElement('div');
     nm.style.cssText = 'flex:1 0 100%;box-sizing:border-box;text-align:center;color:#8af;font:var(--fw-b) calc(34 * var(--u)) system-ui,sans-serif;margin-bottom:calc(18 * var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
-    nm.textContent = { sneak: '前後を選ぶ', player: '当たり判定', oni: '当たり判定', start: 'スポーン位置を編集', ostart: 'スポーン位置', goal: 'ゴール', ice: '滑るマス', wp: 'ワープマス', dt: '死ぬマス', vn: '青鬼が消えるマス', sw: swKind === 'pp' ? '感圧板' : 'スイッチ', jl: '牢屋', st: '石像', pat: '青鬼の動き', jz: '牢屋の前後' }[colMode] || '';
+    nm.textContent = { sneak: '前後を選ぶ', player: '当たり判定', oni: '当たり判定', start: 'スポーン位置を編集', ostart: 'スポーン位置', goal: 'ゴール', ice: '滑るマス', wp: 'ワープマス', sl: '減速', dt: '死ぬマス', vn: '青鬼が消えるマス', sw: swKind === 'pp' ? '感圧板' : 'スイッチ', jl: '牢屋', st: '石像', pat: '青鬼の動き', jz: '牢屋の前後' }[colMode] || '';
     ed.appendChild(nm);
     if (colMode === 'sw')
       [['スイッチ', 'sw'], ['感圧板', 'pp']].forEach(([t, k]) => {
@@ -945,7 +957,7 @@ function renderEd() {
         jg.scrollLeft = jlScroll;
       });
     }
-    (colMode === 'pat' ? [['↑', 1], ['↓', 2], ['←', 3], ['→', 4], ['消', 0]] : (colMode === 'sneak' || colMode === 'jz') ? [['↓', 0], ['↑', SNEAK]] : (colMode === 'start' || colMode === 'ostart') ? [['置く', START], ['消す', 0]] : (colMode === 'goal' || colMode === 'sw' || colMode === 'jl' || colMode === 'st' || colMode === 'ice' || colMode === 'dt' || colMode === 'vn' || colMode === 'wp') ? [['置く', GOAL], ['消す', 0]] : [['○', 0], ['✕', 1]]).forEach(([n, i]) => {
+    (colMode === 'pat' ? [['↑', 1], ['↓', 2], ['←', 3], ['→', 4], ['消', 0]] : (colMode === 'sneak' || colMode === 'jz') ? [['↓', 0], ['↑', SNEAK]] : (colMode === 'start' || colMode === 'ostart') ? [['置く', START], ['消す', 0]] : (colMode === 'goal' || colMode === 'sw' || colMode === 'jl' || colMode === 'st' || colMode === 'ice' || colMode === 'dt' || colMode === 'sl' || colMode === 'vn' || colMode === 'wp') ? [['置く', GOAL], ['消す', 0]] : [['○', 0], ['✕', 1]]).forEach(([n, i]) => {
       const b = B(n, ctool === i, () => {
         ctool = i;
         msg2('');
@@ -955,7 +967,7 @@ function renderEd() {
         b.style.fontSize = 'calc(18 * var(--u))';
       if (colMode === 'sneak' || colMode === 'jz')
         b.style.color = n === '↓' ? '#f00' : '#00f';
-      else if (n === '○' || (n === '✕' && colMode !== 'start' && colMode !== 'ostart' && colMode !== 'goal' && colMode !== 'sw' && colMode !== 'jl' && colMode !== 'st' && colMode !== 'ice' && colMode !== 'dt' && colMode !== 'vn' && colMode !== 'wp'))
+      else if (n === '○' || (n === '✕' && colMode !== 'start' && colMode !== 'ostart' && colMode !== 'goal' && colMode !== 'sw' && colMode !== 'jl' && colMode !== 'st' && colMode !== 'ice' && colMode !== 'dt' && colMode !== 'sl' && colMode !== 'vn' && colMode !== 'wp'))
         b.style.color = n === '○' ? '#00f' : '#f00';
       bot.appendChild(b);
     });
@@ -1278,6 +1290,14 @@ function renderEdMenuBody() {
     r.appendChild(btn('当たり判定を編集', colMode === 'player', () => {
       colMode = 'player';
       ctool = 1;
+      sysMode = '';
+      msg2('');
+      renderEd();
+      setEdMenu(false);
+    }));
+    r.appendChild(btn('減速を編集', colMode === 'sl', () => {
+      colMode = 'sl';
+      ctool = GOAL;
       sysMode = '';
       msg2('');
       renderEd();
@@ -1974,6 +1994,18 @@ function paint(c) {
       setVn(key, undefined);
     return;
   }
+  if (colMode === 'sl') {
+    if (ctool === GOAL) {
+      if (starts.has(key) || goals.has(key) || pcol.has(key) || sws.has(key) || jls.has(key))
+        return;
+      if (wps.has(key))
+        return;
+      setSl(key, 1);
+    }
+    else
+      setSl(key, undefined);
+    return;
+  }
   if (colMode === 'dt') {
     if (ctool === GOAL) {
       if (starts.has(key) || goals.has(key) || pcol.has(key) || sws.has(key) || jls.has(key))
@@ -2242,13 +2274,15 @@ function serMap() {
   jz.forEach((v, k) => JZ.push([kx(k), ky(k)]));
   const DT = [];
   dts.forEach((v, k) => DT.push([kx(k), ky(k)]));
+  const SL = [];
+  slows.forEach((v, k) => SL.push([kx(k), ky(k)]));
   const VN = [];
   vns.forEach((v, k) => VN.push([kx(k), ky(k)]));
   const WP = [];
   wps.forEach((v, k) => WP.push([kx(k), ky(k), v]));
   const IC = [];
   ice.forEach((v, k) => IC.push([kx(k), ky(k)]));
-  return { v: 5, tri: TR, w: AW, h: AH, tiles: T, pcol: P, ocol: C, pat: PT, goals: GL, sws: SW, pp: PP, st: ST, jls: JL, jz: JZ, ic: IC, dt: DT, vn: VN, wp: WP, start, starts: SP, pset: { s: pset.speed, v: pset.view, f: pset.flip ? 1 : 0, d: pset.dark ? 1 : 0, dn: pset.dn }, gset: { t: gset.time, x: gset.text, cx: gset.clr || '', im: gset.img || '', jo: gset.jo.slice(0, GMAX) }, lay: Ls, onis: O };
+  return { v: 5, tri: TR, w: AW, h: AH, tiles: T, pcol: P, ocol: C, pat: PT, goals: GL, sws: SW, pp: PP, st: ST, jls: JL, jz: JZ, ic: IC, dt: DT, sl: SL, vn: VN, wp: WP, start, starts: SP, pset: { s: pset.speed, v: pset.view, f: pset.flip ? 1 : 0, d: pset.dark ? 1 : 0, dn: pset.dn }, gset: { t: gset.time, x: gset.text, cx: gset.clr || '', im: gset.img || '', jo: gset.jo.slice(0, GMAX) }, lay: Ls, onis: O };
 }
 // ==========================================================
 // マップ：保存／読込（IndexedDB）
@@ -2438,6 +2472,7 @@ function applyMap(m) {
   jz = new Map();
   ice = new Map();
   dts = new Map();
+  slows = new Map();
   vns = new Map();
   wps = new Map();
   onis = new Map();
@@ -2548,6 +2583,10 @@ function applyMap(m) {
       if (Array.isArray(q) && inRange(q[0], q[1]))
         dts.set(ckey(q[0], q[1]), 1);
     });
+    (Array.isArray(m.sl) ? m.sl : []).forEach(q => {
+      if (Array.isArray(q) && inRange(q[0], q[1]))
+        slows.set(ckey(q[0], q[1]), 1);
+    });
     (Array.isArray(m.vn) ? m.vn : []).forEach(q => {
       if (Array.isArray(q) && inRange(q[0], q[1]))
         vns.set(ckey(q[0], q[1]), 1);
@@ -2594,6 +2633,7 @@ function applyMap(m) {
     jls.forEach((v, k) => scan(kx(k), ky(k)));
     ice.forEach((v, k) => scan(kx(k), ky(k)));
     dts.forEach((v, k) => scan(kx(k), ky(k)));
+    slows.forEach((v, k) => scan(kx(k), ky(k)));
     vns.forEach((v, k) => scan(kx(k), ky(k)));
     wps.forEach((v, k) => scan(kx(k), ky(k)));
     const ox = mx < 0 ? -mx : 0, oy = my < 0 ? -my : 0;
@@ -2614,6 +2654,7 @@ function applyMap(m) {
       jz = new Map([...jz].map(([k, v]) => [ckey(kx(k) + ox, ky(k) + oy), v]));
       ice = new Map([...ice].map(([k, v]) => [ckey(kx(k) + ox, ky(k) + oy), v]));
       dts = new Map([...dts].map(([k, v]) => [ckey(kx(k) + ox, ky(k) + oy), v]));
+      slows = new Map([...slows].map(([k, v]) => [ckey(kx(k) + ox, ky(k) + oy), v]));
       vns = new Map([...vns].map(([k, v]) => [ckey(kx(k) + ox, ky(k) + oy), v]));
       wps = new Map([...wps].map(([k, v]) => [ckey(kx(k) + ox, ky(k) + oy), v]));
       syncStart();
@@ -2644,6 +2685,7 @@ function applyMap(m) {
     cut(jz);
   cut(ice);
   cut(dts);
+  cut(slows);
   cut(vns);
   cut(wps);
     tri.forEach(cut);
@@ -2707,7 +2749,7 @@ let jp = new Array(GMAX + 1).fill(0);
 let jOpenPrev = null;
 const JMAX = 3;
 let jlist = Array(JMAX).fill(null), swImg = null, stImg = null, ppImg = null, imgMsg = '', imgMsgFor = '';
-let jz = new Map(), ice = new Map(), dts = new Map(), vns = new Map(), wps = new Map(), wpLock = '';
+let jz = new Map(), ice = new Map(), dts = new Map(), slows = new Map(), vns = new Map(), wps = new Map(), wpLock = '';
 const JNAMES = ['縦枠', '扉', '上枠'];
 function setJimgs(a) {
   jlist = Array(JMAX).fill(null);
@@ -3339,6 +3381,12 @@ function drawSwJl(r, edit, pass) {
       ctx.strokeRect(px + 1.5, py + 1.5, T - 3, T - 3);
       label('死', px + h, py + h, .4);
     });
+  if (edit && slows.size)
+    eachIn(slows, r, (x, y) => {
+      const px = x * T, py = y * T;
+      ov(px, py, '#0ff');
+      label('遅', px + h, py + h, .4);
+    });
   if (edit && vns.size)
     eachIn(vns, r, (x, y) => {
       const px = x * T, py = y * T;
@@ -3611,7 +3659,7 @@ function drawEditor() {
         ctx.lineTo(cx, cy + d * k);
         ctx.lineTo(cx + d * .7, cy + d * .3 * k);
       };
-      if (colMode && colMode !== 'start' && colMode !== 'ostart' && colMode !== 'goal' && colMode !== 'sw' && colMode !== 'jl' && colMode !== 'st' && colMode !== 'jz' && colMode !== 'ice' && colMode !== 'dt' && colMode !== 'vn' && colMode !== 'wp') {
+      if (colMode && colMode !== 'start' && colMode !== 'ostart' && colMode !== 'goal' && colMode !== 'sw' && colMode !== 'jl' && colMode !== 'st' && colMode !== 'jz' && colMode !== 'ice' && colMode !== 'dt' && colMode !== 'sl' && colMode !== 'vn' && colMode !== 'wp') {
         const sn = colMode === 'sneak';
         const E = colMode === 'start' ? starts : colMode === 'sneak' ? tri[cl - 1] : colMode === 'player' ? pcol : ocol;
         for (let y = r.y0; y <= r.y1; y++)
@@ -5498,8 +5546,9 @@ function updateCore() {
   }
     if (p.moving) {
     const gx = p.tx * TILE + HALF, gy = p.ty * TILE + HALF;
-    const mx = Math.sign(gx - p.x) * Math.min(pset.speed, Math.abs(gx - p.x));
-    const my = Math.sign(gy - p.y) * Math.min(pset.speed, Math.abs(gy - p.y));
+    const spd = pset.speed * (slows.size && slows.has(ckey(Math.floor(p.x / TILE), Math.floor(p.y / TILE))) ? .5 : 1); // 減速マスの上は50%
+    const mx = Math.sign(gx - p.x) * Math.min(spd, Math.abs(gx - p.x));
+    const my = Math.sign(gy - p.y) * Math.min(spd, Math.abs(gy - p.y));
     p.x += mx;
     p.y += my;
     if (!slide) p.anim += STEP;
