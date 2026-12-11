@@ -3342,12 +3342,14 @@ function drawSwJl(r, edit, pass) {
   if (edit && vns.size)
     eachIn(vns, r, (x, y) => {
       const px = x * T, py = y * T;
-      ov(px, py, '#a0f');
+      ov(px, py, '#00f');
+      label('消', px + h, py + h, .4);
     });
   if (edit && ice.size)
     eachIn(ice, r, (x, y) => {
       const px = x * T, py = y * T;
       ov(px, py, '#0ff');
+      label('滑', px + h, py + h, .4);
     });
   eachIn(jls, jpad(r), (x, y, key, g) => {
     const px = x * T, py = y * T, p = edit ? 0 : jp[g];
@@ -3358,7 +3360,7 @@ function drawSwJl(r, edit, pass) {
           jimgDraw(o, px - (i === 1 ? Math.round(p * T) : 0), py, edit ? undefined : 'back');
       });
     }
-    else if (p < 1) {
+    else if (p < 1 && !edit) {
       ctx.globalAlpha *= 1 - p;
       ctx.fillStyle = '#000';
       ctx.fillRect(px, py, T, T);
@@ -3373,7 +3375,7 @@ function drawSwJl(r, edit, pass) {
     const px = x * T, py = y * T;
     if (ppImg)
       jimgDraw(ppImg, px, py, edit ? undefined : 'back');
-    else {
+    else if (!edit) {
       ctx.fillStyle = '#888';
       ctx.fillRect(px + 3, py + 3, T - 6, T - 6);
       ctx.lineWidth = 2;
@@ -3389,7 +3391,7 @@ function drawSwJl(r, edit, pass) {
     const px = x * T, py = y * T;
     if (swImg)
       jimgDraw(swImg, px, py, edit ? undefined : 'back');
-    else {
+    else if (!edit) {
       ctx.fillStyle = '#000';
       ctx.fillRect(px, py, T, T);
     }
@@ -3403,11 +3405,8 @@ function drawSwJl(r, edit, pass) {
       const px = x * T, py = y * T;
       if (stImg)
         jimgDraw(stImg, px, py);
-      else {
-        ctx.fillStyle = '#000';
-        ctx.fillRect(px, py, T, T);
-      }
-      ov(px, py, '#fa0');
+      ov(px, py, '#0ff');
+      label('像', px + h, py + h, .4);
     });
   }
   else
@@ -6810,7 +6809,7 @@ function drawOni(px, py, z, o, k) {
     ctx.drawImage(im, px + Math.round((TILE - w) / 2), py + TILE - h, w, h);
     ctx.imageSmoothingEnabled = false;
   }
-  else {
+  else if (!editing) {
     const S = Math.max(1, Math.round(TILE * z));
     ctx.fillStyle = '#000';
     ctx.fillRect(px + Math.round((TILE - S) / 2), py + TILE - S, S, S);
@@ -7055,7 +7054,7 @@ function drawPlayer(px, py) {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(skin, px + Math.round((TILE - w) / 2), py + TILE - h, w, h);
   }
-  else {
+  else if (!editing) {
     ctx.fillStyle = '#000';
     ctx.fillRect(px, py, TILE, TILE);
   }
@@ -7129,7 +7128,7 @@ function drawPlayerName() {
   ctx.textAlign = 'left';
   ctx.font = 'bold ' + f + 'px system-ui,sans-serif';
   const nw = pName ? ctx.measureText(pName).width : 0;
-  const bpx = Math.round(f * .2), bh = Math.round(f * 1.08), gap = pName ? Math.round(f * .25) : 0;
+  const bpx = Math.round(f * .3), bh = Math.round(f * 1.2), gap = pName ? Math.round(f * .25) : 0;
   const bw = showT ? ctx.measureText(pTitle).width + bpx * 2 : 0;
   // 名前は常にキャラの中央。称号は名前の右に付ける（名前の位置は動かない）
   let x = Math.round(player.x - nw / 2);
@@ -7140,7 +7139,7 @@ function drawPlayerName() {
   else
     x = Math.round(player.x - bw / 2);
   if (showT) {
-    const bx = pName ? Math.round(x + nw + gap) : x, by = Math.round(t - f * .5 - bh / 2), r = Math.round(f * .22);
+    const rm = ctx.measureText('公'), bx = pName ? Math.round(x + nw + gap) : x, by = Math.round(t - (rm.actualBoundingBoxAscent - rm.actualBoundingBoxDescent) / 2 - bh / 2), r = Math.round(f * .22);
     ctx.fillStyle = '#61E';
     ctx.beginPath();
     ctx.moveTo(bx + r, by);
@@ -7155,7 +7154,7 @@ function drawPlayerName() {
     ctx.closePath();
     ctx.fill();
     ctx.fillStyle = '#fff';
-    ctx.fillText(pTitle, bx + bpx, t); // 名前と同じ文字サイズ・同じ高さ
+    ctx.fillText(pTitle, bx + bpx, t); // 名前と同じ文字サイズ・同じ高さ（背景は文字の実際の位置に合わせる）
   }
   ctx.restore();
 }
@@ -7168,30 +7167,18 @@ $('hName').oninput = () => {
   dbPut('pname', { v }).catch(() => {
   });
 };
-const updOfficial = () => {
-  $('ttlOfficial').textContent = '称号：' + (pOfficial ? 'オン' : 'オフ');
-  $('ttlOfficial').classList.toggle('on', pOfficial);
-  $('ttlText').value = pTitle;
-};
-$('hTitle').onclick = () => {
-  updOfficial();
-  $('ttlDlg').classList.add('on');
-};
-$('ttlClose').onclick = () => $('ttlDlg').classList.remove('on');
-$('ttlOfficial').onclick = () => {
-  pOfficial = !pOfficial;
-  updOfficial();
-  saveTitle();
-};
 function saveTitle() {
   dbPut('pbadge', { o: pOfficial ? 1 : 0, t: pTitle }).catch(() => {
   });
 }
-$('ttlText').oninput = () => {
-  const v = Array.from($('ttlText').value.replace(/[\r\n]/g, '')).slice(0, 3).join('');
-  if (v !== $('ttlText').value)
-    $('ttlText').value = v;
+// ホームの称号欄に直接入力（文字があれば称号オン、空ならオフ）
+$('hTitle').value = pOfficial ? pTitle : '';
+$('hTitle').oninput = () => {
+  const v = Array.from($('hTitle').value.replace(/[\r\n]/g, '')).slice(0, 3).join('');
+  if (v !== $('hTitle').value)
+    $('hTitle').value = v;
   pTitle = v;
+  pOfficial = v.length > 0;
   saveTitle();
 };
 dbGet('pbadge').then(c => {
@@ -7199,6 +7186,7 @@ dbGet('pbadge').then(c => {
     pOfficial = c.o === 1;
     if (typeof c.t === 'string')
       pTitle = Array.from(c.t).slice(0, 3).join('');
+    $('hTitle').value = pOfficial ? pTitle : '';
   }
 }).catch(() => {
 });
