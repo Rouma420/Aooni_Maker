@@ -5922,11 +5922,11 @@ function ltFireStep(s, d) {
     p.rot += p.spin * d;
   }
 }
-function ltDrawFire(s, sp, cx, cy) {
+function ltDrawFire(s, sp, cx, by, k = 1, al = 1) {
   const P = s.pts;
   if (!P || !P.length)
     return;
-  const W = Math.ceil(TILE * 3.2), H = Math.ceil(TILE * 4.3), u = TILE * .85, ox = W / 2, oy = H - TILE * .8, tex = ltFlameTex();
+  const W = Math.ceil(TILE * 3.2), H = Math.ceil(TILE * 4.3), u = TILE * .85 * k, ox = W / 2, oy = H - TILE * .8, tex = ltFlameTex();
   if (!ltFireBuf || ltFireBuf.width !== W || ltFireBuf.height !== H) {
     ltFireBuf = document.createElement('canvas');
     ltFireBuf.width = W;
@@ -5966,8 +5966,8 @@ function ltDrawFire(s, sp, cx, cy) {
     if (k < .8)
       one(p, .8, .6 * (1 - k / .8)); // 白い芯
   }
-  ctx.globalAlpha = 1; // 消えるときはアニメーションなしで、すぐ消える
-  ctx.drawImage(ltFireBuf, Math.round(cx - ox), Math.round(cy + TILE * .5 - TILE * .4 - oy)); // 炎の根元を0.4マス上げる
+  ctx.globalAlpha = al; // 消えるときはアニメーションなしで、すぐ消える
+  ctx.drawImage(ltFireBuf, Math.round(cx - ox), Math.round(by - oy)); // by = 炎の根元の位置
 }
 function ltRnd(seed, n) {
   const x = Math.sin(seed * 12.9898 + n * 78.233) * 43758.5453;
@@ -6210,7 +6210,7 @@ function drawStrikes(camX, camY, marks) {
     if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_FIRE) {
       // 残る炎（幅0.8マス・高さ2.4マス）：1秒かけて大きくなる。炎の絵は色ごとに1回だけ作って貼る
       if (s.c !== '#000')
-        ltDrawFire(s, sp, cx, cy);
+        ltDrawFire(s, sp, cx, cy + TILE * .5 - TILE * .4); // 炎の根元を0.4マス上げる
       else {
         const tf = s.t - LT_WARN, inten = Math.min(1, tf / 150);
         const gk = Math.max(.04, 1 - Math.pow(1 - Math.min(1, tf / 1000), 2));
@@ -7225,6 +7225,23 @@ function drawPlayer(px, py) {
     ctx.fillStyle = '#000';
     ctx.fillRect(px, py, TILE, TILE);
   }
+  drawAura(px, py);
+}
+// オーラ：落雷の炎を再利用して、プレイヤーに半透明(50%)でまとわせる
+let pAura = '', pAuraSt = null;
+const AURA_COLORS = LT_COLORS.filter(c => c !== '#000'); // 黒は加算合成だと見えないので除く
+function drawAura(px, py) {
+  if (!pAura || editing)
+    return;
+  const st = pAuraSt || (pAuraSt = { pts: [], stock: 0, T: 0, t: LT_WARN + 1e6, last: 0 }), now = performance.now();
+  const d = Math.min(.05, Math.max(0, (now - st.last) / 1000));
+  st.last = now;
+  if (d > 0)
+    ltFireStep(st, d);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ltDrawFire(st, ltSprites(pAura), px + HALF, py + TILE * .9, .75, .5);
+  ctx.restore();
 }
 let fallenBox = null, fallenFor = null;
 function getFallen() {
@@ -7354,6 +7371,26 @@ dbGet('pbadge').then(c => {
     if (typeof c.t === 'string')
       pTitle = Array.from(c.t).slice(0, 3).join('');
     $('hTitle').value = pOfficial ? pTitle : '';
+  }
+}).catch(() => {
+});
+function updAuraBtn() {
+  const b = $('hAura');
+  b.style.color = pAura || '';
+  b.style.borderColor = pAura || '';
+}
+$('hAura').onclick = () => {
+  const i = AURA_COLORS.indexOf(pAura);
+  pAura = i + 1 < AURA_COLORS.length ? AURA_COLORS[i + 1] : '';
+  pAuraSt = null;
+  updAuraBtn();
+  dbPut('paura', { c: pAura }).catch(() => {
+  });
+};
+dbGet('paura').then(c => {
+  if (c && AURA_COLORS.includes(c.c)) {
+    pAura = c.c;
+    updAuraBtn();
   }
 }).catch(() => {
 });
