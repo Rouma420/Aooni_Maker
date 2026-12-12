@@ -1780,6 +1780,14 @@ button.mimg {
   width:calc(30 * var(--u));
   height:calc(30 * var(--u));
 }
+#hL1 .hw {
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  gap:calc(1 * var(--u));
+  font-size:calc(12 * var(--u));
+  line-height:1;
+}
 #hOni {
   font:var(--fw-b) calc(22 * var(--u))/1 system-ui,sans-serif;
 }
