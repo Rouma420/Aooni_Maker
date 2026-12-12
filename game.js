@@ -5922,7 +5922,7 @@ function ltFireStep(s, d) {
     p.rot += p.spin * d;
   }
 }
-function ltDrawFire(s, sp, cx, by, k = 1, al = 1) {
+function ltDrawFire(s, sp, cx, by, k = 1, al = 1, kx = 1, core = true) {
   const P = s.pts;
   if (!P || !P.length)
     return;
@@ -5954,20 +5954,20 @@ function ltDrawFire(s, sp, cx, by, k = 1, al = 1) {
   bx.globalAlpha = 1;
   const v = sp.body, m = Math.max(v[0], v[1], v[2], 1), tint = w => 'rgb(' + v.map(e => Math.round(e / m * 255 * (1 - w) + 255 * w)).join(',') + ')';
   const gr = bx.createLinearGradient(0, oy, 0, oy - u * 2.5);
-  gr.addColorStop(0, tint(.3));
+  gr.addColorStop(0, tint(core ? .3 : 0));
   gr.addColorStop(.5, tint(0));
   gr.addColorStop(1, tint(0));
   bx.globalCompositeOperation = 'multiply';
   bx.fillStyle = gr;
   bx.fillRect(0, 0, W, H); // 色を付ける
   bx.globalCompositeOperation = 'lighter';
-  for (const p of P) {
+  for (const p of core ? P : []) {
     const k = p.age / p.life;
     if (k < .8)
       one(p, .8, .6 * (1 - k / .8)); // 白い芯
   }
   ctx.globalAlpha = al; // 消えるときはアニメーションなしで、すぐ消える
-  ctx.drawImage(ltFireBuf, Math.round(cx - ox), Math.round(by - oy)); // by = 炎の根元の位置
+  ctx.drawImage(ltFireBuf, Math.round(cx - ox * kx), Math.round(by - oy), Math.round(W * kx), H); // by = 炎の根元の位置、kx = 横幅の倍率
 }
 function ltRnd(seed, n) {
   const x = Math.sin(seed * 12.9898 + n * 78.233) * 43758.5453;
@@ -7240,7 +7240,7 @@ function drawAura(px, py) {
     ltFireStep(st, d);
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  ltDrawFire(st, ltSprites(pAura), px + HALF, py + TILE * .9, .75, .5);
+  ltDrawFire(st, ltSprites(pAura), px + HALF, py + TILE * .6, 1, .5, 1.5, false); // 落雷の炎と同じ高さ・位置。横幅だけ約1マス（炎の95%が入る幅）、白い芯なし
   ctx.restore();
 }
 let fallenBox = null, fallenFor = null;
