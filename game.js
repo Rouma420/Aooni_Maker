@@ -5798,8 +5798,6 @@ function updateDm() {
       if (s.g.snd)
         playDmSnd(s.g.snd);
     }
-    if (s.f && s.t >= LT_WARN)
-      ltFireStep(s, STEP / 1000);
     if (s.t >= LT_WARN + (s.f ? LT_FIRE : LT_FLASH))
       strikes.splice(i, 1);
   }
@@ -5858,113 +5856,6 @@ function spawnStrikes(n, color, fire, snd) {
   }
   const grp = { snd: snd || '', played: false };
   c.slice(0, n).forEach(([tx, ty]) => strikes.push({ tx, ty, g: grp, t: -Math.random() * LT_SPREAD, hit: false, f: !!fire, c: color || '#ff0', seed: Math.random() * 1000 }));
-}
-// 燃え上がる炎：雲模様のテクスチャを加算合成した粒を、中心へ寄せながら上へ昇らせる
-let ltTexCv = null, ltFireBuf = null;
-function ltFlameTex() {
-  if (ltTexCv)
-    return ltTexCv;
-  const N = 64, t = document.createElement('canvas');
-  t.width = t.height = N;
-  const g2 = t.getContext('2d'), img = g2.createImageData(N, N), grid = Array.from({ length: 4096 }, Math.random);
-  const noise = (px, py) => {
-    const ix = px | 0, iy = py | 0, fx = px - ix, fy = py - iy, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-    const v = (a, b) => grid[(a & 63) + (b & 63) * 64];
-    const top = v(ix, iy) + (v(ix + 1, iy) - v(ix, iy)) * sx, bot = v(ix, iy + 1) + (v(ix + 1, iy + 1) - v(ix, iy + 1)) * sx;
-    return top + (bot - top) * sy;
-  };
-  for (let j = 0; j < N; j++)
-    for (let i = 0; i < N; i++) {
-      let v = 0, a = .5;
-      for (let o = 0, f = 5 / N; o < 5; o++, f *= 2, a /= 2)
-        v += a * noise(i * f + o * 7 + (i + j) * f * .3, j * f + o * 13);
-      const cloud = Math.min(1, Math.max(0, (v - .48) * 2.6 + .55));
-      const rr = Math.max(0, 1 - Math.hypot(i - N / 2, j - N / 2) / (N / 2)), radial = rr * rr * (3 - 2 * rr);
-      img.data.set([255, 255, 255, 255 * cloud * radial], (j * N + i) * 4);
-    }
-  g2.putImageData(img, 0, 0);
-  return ltTexCv = t;
-}
-const ltEase = t => t * t * (3 - 2 * t);
-const ltSizeAt = k => k < .59 ? .505 + .495 * ltEase(k / .59) : 1 - ltEase((k - .59) / .41);
-function ltEmit() {
-  const z = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = Math.sqrt(1 - z * z), rd = (lo, hi) => lo + Math.random() * (hi - lo);
-  return { age: 0, life: rd(1, 1.5), size: rd(1, 1.5), rot: rd(0, Math.PI * 2), spin: rd(-Math.PI, Math.PI), g: 9.81 * rd(.3, .5), x: r * Math.cos(a) * .01, y: r * Math.sin(a) * .01, vx: r * Math.cos(a) * .3, vy: r * Math.sin(a) * .3 };
-}
-function ltFireStep(s, d) {
-  if (!s.pts) {
-    s.pts = [];
-    s.stock = 0;
-    s.T = 0;
-  }
-  const tf = s.t - LT_WARN, P = s.pts;
-  s.stock += d * 50 * (tf < LT_FIRE - 500 ? Math.min(1, tf / 250) : 0); // 燃え上がり→最後の0.5秒は新しい粒を出さない
-  while (s.stock >= 1) {
-    P.push(ltEmit());
-    s.stock--;
-  }
-  for (let i = P.length - 1; i >= 0; i--) {
-    const p = P[i];
-    p.age += d;
-    if (p.age >= p.life) {
-      P[i] = P[P.length - 1];
-      P.pop();
-      continue;
-    }
-    s.T += d / Math.max(P.length, 1);
-    p.vx += (-p.x * 2.4 + Math.sin(s.T * 40 + p.y * 3) * .25) * d;
-    p.vy += p.g * d;
-    p.x += p.vx * d;
-    p.y += p.vy * d;
-    p.rot += p.spin * d;
-  }
-}
-function ltDrawFire(s, sp, cx, cy) {
-  const P = s.pts;
-  if (!P || !P.length)
-    return;
-  const W = Math.ceil(TILE * 3.2), H = Math.ceil(TILE * 3.6), u = TILE * .85, ox = W / 2, oy = H - TILE * .05, tex = ltFlameTex();
-  if (!ltFireBuf || ltFireBuf.width !== W || ltFireBuf.height !== H) {
-    ltFireBuf = document.createElement('canvas');
-    ltFireBuf.width = W;
-    ltFireBuf.height = H;
-  }
-  const bx = ltFireBuf.getContext('2d');
-  bx.setTransform(1, 0, 0, 1, 0, 0);
-  bx.globalCompositeOperation = 'source-over';
-  bx.globalAlpha = 1;
-  bx.fillStyle = '#000';
-  bx.fillRect(0, 0, W, H);
-  bx.globalCompositeOperation = 'lighter';
-  const one = (p, scale, alpha) => {
-    const sz = p.size * ltSizeAt(p.age / p.life) * u * scale;
-    if (sz < 2 || alpha < .01)
-      return;
-    const co = Math.cos(p.rot), si = Math.sin(p.rot);
-    bx.globalAlpha = alpha;
-    bx.setTransform(.9 * co, si, -.9 * si, co, ox + p.x * u, oy - p.y * u);
-    bx.drawImage(tex, -sz / 2, -sz / 2, sz, sz);
-  };
-  for (const p of P)
-    one(p, 1, 1 - p.age / p.life); // まず白黒で形を描く
-  bx.setTransform(1, 0, 0, 1, 0, 0);
-  bx.globalAlpha = 1;
-  const v = sp.body, m = Math.max(v[0], v[1], v[2], 1), tint = w => 'rgb(' + v.map(e => Math.round(e / m * 255 * (1 - w) + 255 * w)).join(',') + ')';
-  const gr = bx.createLinearGradient(0, oy, 0, oy - u * 2.5);
-  gr.addColorStop(0, tint(.3));
-  gr.addColorStop(.5, tint(0));
-  gr.addColorStop(1, tint(0));
-  bx.globalCompositeOperation = 'multiply';
-  bx.fillStyle = gr;
-  bx.fillRect(0, 0, W, H); // 色を付ける
-  bx.globalCompositeOperation = 'lighter';
-  for (const p of P) {
-    const k = p.age / p.life;
-    if (k < .8)
-      one(p, .8, .6 * (1 - k / .8)); // 白い芯
-  }
-  ctx.globalAlpha = Math.max(0, Math.min(1, (LT_FIRE - (s.t - LT_WARN)) / 500)); // 最後の0.5秒でふわっと消える
-  ctx.drawImage(ltFireBuf, Math.round(cx - ox), Math.round(cy + TILE * .5 - oy));
 }
 function ltRnd(seed, n) {
   const x = Math.sin(seed * 12.9898 + n * 78.233) * 43758.5453;
@@ -6204,19 +6095,15 @@ function drawStrikes(camX, camY, marks) {
     }
     if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_FIRE) {
       // 残る炎（幅0.8マス・高さ2.4マス）：1秒かけて大きくなる。炎の絵は色ごとに1回だけ作って貼る
-      if (s.c !== '#000')
-        ltDrawFire(s, sp, cx, cy);
-      else {
-        const tf = s.t - LT_WARN, inten = Math.min(1, tf / 150);
-        const gk = Math.max(.04, 1 - Math.pow(1 - Math.min(1, tf / 1000), 2));
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = inten;
-        ctx.save();
-        ctx.translate(cx, cy + TILE * .5 + TILE * .02);
-        ctx.scale(gk, gk);
-        ctx.drawImage(sp.fl, -sp.FW / 2, -(sp.FH - TILE * .02));
-        ctx.restore();
-      }
+      const tf = s.t - LT_WARN, inten = Math.min(1, tf / 150);
+      const gk = Math.max(.04, 1 - Math.pow(1 - Math.min(1, tf / 1000), 2));
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = inten;
+      ctx.save();
+      ctx.translate(cx, cy + TILE * .5 + TILE * .02);
+      ctx.scale(gk, gk);
+      ctx.drawImage(sp.fl, -sp.FW / 2, -(sp.FH - TILE * .02));
+      ctx.restore();
     }
   }
   ctx.restore();
