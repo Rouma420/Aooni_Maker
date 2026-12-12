@@ -6193,11 +6193,13 @@ function drawStrikes(camX, camY, marks) {
         if (fanP < 1)
           ctx.ellipse(cx, fy, TILE * 2.2 * ease, TILE * .05, 0, 0, Math.PI * 2);
         ctx.fill();
+        const spP = Math.min(1, (s.t - LT_WARN) / 400), spE = 1 - Math.pow(1 - spP, 3); // 火花は少し長く（0.4秒）
+        ctx.globalAlpha = (1 - spP) * .9;
         ctx.strokeStyle = '#fff';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        for (let q = 0; q < 18 && fanP < 1; q++) {
-          const a = -Math.PI * (-.05 + 1.1 * ltRnd(s.seed, q + 70)), r0 = TILE * (.8 + ltRnd(s.seed, q + 90) * 1.8) * ease, l = TILE * (.15 + ltRnd(s.seed, q + 100) * .2);
+        for (let q = 0; q < 8 && spP < 1; q++) {
+          const a = -Math.PI * (-.05 + 1.1 * ltRnd(s.seed, q + 70)), r0 = TILE * (.8 + ltRnd(s.seed, q + 90) * 1.8) * spE, l = TILE * (.15 + ltRnd(s.seed, q + 100) * .2);
           const sx = cx + Math.cos(a) * r0, sy = fy + Math.sin(a) * r0;
           ctx.moveTo(sx, sy);
           ctx.lineTo(sx + Math.cos(a) * l, sy + Math.sin(a) * l);
