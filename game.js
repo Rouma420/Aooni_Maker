@@ -502,11 +502,12 @@ function updHud() {
       if (!o.lo)
         cnt++;
     }
-    else
+    else if (o.m !== 1) // 巡回青鬼は「青鬼追加まで」に数えない
       nx = Math.min(nx, o.at - oniT);
   }
   for (const sp of oniSp)
-    nx = Math.min(nx, sp.next - oniT);
+    if (sp.v.m !== 1)
+      nx = Math.min(nx, sp.next - oniT);
   const ns = nx === Infinity ? 0 : Math.ceil(nx / 1000);
   const rem = Math.max(0, Math.ceil(gset.time - survT / 1000));
   hudSet('hOni', String(cnt));
