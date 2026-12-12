@@ -1634,13 +1634,9 @@ function updateMapDrag() {
       continue;
     const r = b.getBoundingClientRect();
     if (mapDrag.px > r.left && mapDrag.px < r.right && mapDrag.py > r.top && mapDrag.py < r.bottom) {
-      [mapImgs[idxA], mapImgs[idxB]] = [mapImgs[idxB], mapImgs[idxA]];
+      mapImgs.splice(idxB, 0, mapImgs.splice(idxA, 1)[0]);
       mapMovedOrder = true;
-      const ph = document.createElement('div');
-      mapThumbRow.insertBefore(ph, a);
-      mapThumbRow.insertBefore(a, b);
-      mapThumbRow.insertBefore(b, ph);
-      ph.remove();
+      mapThumbRow.insertBefore(a, idxB > idxA ? b.nextSibling : b);
       break;
     }
   }
@@ -4420,19 +4416,24 @@ function updateDrag() {
       continue;
     const r = b.getBoundingClientRect();
     if (drag.px > r.left && drag.px < r.right && drag.py > r.top && drag.py < r.bottom) {
-      [skins[di], skins[j]] = [skins[j], skins[di]];
+      skins.splice(j, 0, skins.splice(di, 1)[0]);
       if (cur === di)
         cur = j;
-      else if (cur === j)
-        cur = di;
+      else if (di < j && cur > di && cur <= j)
+        cur--;
+      else if (di > j && cur >= j && cur < di)
+        cur++;
       movedOrder = true;
-      const ph = document.createElement('div');
-      gridEl.insertBefore(ph, a);
-      gridEl.insertBefore(a, b);
-      gridEl.insertBefore(b, ph);
-      ph.remove();
-      a.dataset.i = j;
-      b.dataset.i = di;
+      for (const c of gridEl.children) {
+        const k = +c.dataset.i;
+        if (c === a)
+          c.dataset.i = j;
+        else if (di < j && k > di && k <= j)
+          c.dataset.i = k - 1;
+        else if (di > j && k >= j && k < di)
+          c.dataset.i = k + 1;
+      }
+      gridEl.insertBefore(a, j > di ? b.nextSibling : b);
       break;
     }
   }
