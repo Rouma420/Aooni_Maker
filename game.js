@@ -42,7 +42,7 @@ let oniSk = null, dmSk = null;
 const bullets = [];
 let dmT = 0, dmV = 0, dmSnds = [], ltSnds = [];
 const dm = { on: false, n: 16, i: 1.5, s: 4, snd: '', lt: false, ln: 8, lc: '#ff0', li: 1.5, lf: true, ls: '' };
-const LT_COLORS = ['#f00', '#fa0', '#ff0', '#0f0', '#0ff', '#00f', '#a0f', '#f0f', '#fff', '#000'];
+const LT_COLORS = ['#f00', '#f50', '#fa0', '#ff0', '#af0', '#0f0', '#0fa', '#0ff', '#0af', '#05f', '#00f', '#50f', '#a0f', '#f0f', '#f0a', '#000', '#fff'];
 const LT_WARN = 1000, LT_FLASH = 800, LT_R = 5, LT_CYCLE = 1500, LT_SPREAD = 500, LT_FIRE = 2000, LT_KILL = 1500, LT_HIT = 500, LT_TINT = .5, LT_FAN = 200;
 const strikes = [];
 const DM_LIFE = 10000;
@@ -5898,7 +5898,7 @@ function ltFireStep(s, d) {
     s.T = 0;
   }
   const tf = s.t - LT_WARN, P = s.pts;
-  d *= 1.35; // 立ち上がりを少し速く
+  d *= 1.2; // 立ち上がりを少し速く
   s.stock += d * 50 * Math.min(1, tf / 120);
   while (s.stock >= 1) {
     P.push(ltEmit());
