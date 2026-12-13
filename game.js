@@ -7240,7 +7240,7 @@ function drawAura(px, py) {
     ltFireStep(st, d);
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  ltDrawFire(st, ltSprites(pAura), px + HALF, py + TILE * .6, 1, .5, 1.5, false); // 落雷の炎と同じ高さ・位置。横幅だけ約1マス（炎の95%が入る幅）、白い芯なし
+  ltDrawFire(st, ltSprites(pAura), px + HALF, py + TILE * .9, .53, .5, 2.88, false); // オーラ：縦1.2マス・横1マス（炎の95%が入る大きさ）、足元付近、白い芯なし
   ctx.restore();
 }
 let fallenBox = null, fallenFor = null;
