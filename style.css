@@ -1872,23 +1872,3 @@ button.mimg {
   width:calc(30 * var(--u));
   height:calc(30 * var(--u));
 }
-
-/* ホーム画面：名前の下のオーラボタン */
-#hAura {
-  position:absolute;
-  z-index:20;
-  left:calc(calc(10 * var(--u)) + env(safe-area-inset-left,0px));
-  top:calc(calc(72 * var(--u)) + env(safe-area-inset-top,0px));
-  width:calc(176 * var(--u));
-  height:calc(44 * var(--u));
-  box-sizing:border-box;
-  padding:0;
-  background:rgba(0,0,0,.8);
-  color:#fff;
-  border:2px solid #fff;
-  border-radius:0;
-  font:var(--fw-b) calc(18 * var(--u)) system-ui,sans-serif;
-  cursor:pointer;
-  touch-action:manipulation;
-}
-#hAura:focus-visible { outline:3px solid #fff; outline-offset:3px; }
