@@ -4445,9 +4445,9 @@ function autoScroll() {
   const r = gridEl.getBoundingClientRect();
   let d = 0;
   if (drag.py < r.top + 50)
-    d = -8;
+    d = -20;
   else if (drag.py > r.bottom - 50)
-    d = 8;
+    d = 20;
   if (d) {
     gridEl.scrollTop += d;
     updateDrag();
@@ -8293,9 +8293,9 @@ $('mList').addEventListener('click', async (e) => {
       return;
     const b = L.getBoundingClientRect();
     if (dr.py < b.top + 50)
-      L.scrollTop -= 10;
+      L.scrollTop -= 24;
     else if (dr.py > b.bottom - 50)
-      L.scrollTop += 10;
+      L.scrollTop += 24;
     upd();
   };
   L.addEventListener('pointerdown', e => {
