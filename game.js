@@ -1152,6 +1152,7 @@ function renderEdMenu() {
   edMenuEl.appendChild(cr);
   wrapEdScroll();
 }
+let thickGrid = 0; // マップ編集中の太いグリッド線（0=なし／3／4）。左上(0,0)のマスから数える
 function renderEdMenuBody() {
   const m = edMenuEl;
   m.innerHTML = '';
@@ -1544,6 +1545,10 @@ function renderEdMenuBody() {
   hS.firstChild.style.cssText = szLbl;
   r4.appendChild(hS);
   r4.appendChild(btn('マップサイズを適用', true, () => setMapSize(wV, hV)));
+  r4.appendChild(btn('太線グリッド：' + (thickGrid ? thickGrid + '×' + thickGrid + 'マス' : 'なし'), thickGrid > 0, () => {
+    thickGrid = thickGrid === 0 ? 3 : thickGrid === 3 ? 4 : 0; // なし → 3×3 → 4×4 → なし
+    renderEdMenu();
+  }));
   m.insertBefore(r4.parentNode, r2.parentNode);
 }
 function setTool(i) {
@@ -3751,6 +3756,20 @@ function drawEditor() {
       ctx.lineTo((r.x1 + 1) * TILE, y * TILE);
     }
     ctx.stroke();
+    if (thickGrid) {
+      ctx.lineWidth = 3 / z;
+      ctx.strokeStyle = 'rgba(255,255,255,.65)';
+      ctx.beginPath();
+      for (let x = Math.ceil(r.x0 / thickGrid) * thickGrid; x <= r.x1 + 1; x += thickGrid) {
+        ctx.moveTo(x * TILE, r.y0 * TILE);
+        ctx.lineTo(x * TILE, (r.y1 + 1) * TILE);
+      }
+      for (let y = Math.ceil(r.y0 / thickGrid) * thickGrid; y <= r.y1 + 1; y += thickGrid) {
+        ctx.moveTo(r.x0 * TILE, y * TILE);
+        ctx.lineTo((r.x1 + 1) * TILE, y * TILE);
+      }
+      ctx.stroke();
+    }
     if (AW == null || AH == null) {
       ctx.lineWidth = 2 / z;
       ctx.strokeStyle = 'rgba(127,156,245,.8)';
@@ -4445,9 +4464,9 @@ function autoScroll() {
   const r = gridEl.getBoundingClientRect();
   let d = 0;
   if (drag.py < r.top + 50)
-    d = -20;
+    d = -40;
   else if (drag.py > r.bottom - 50)
-    d = 20;
+    d = 40;
   if (d) {
     gridEl.scrollTop += d;
     updateDrag();
@@ -8293,9 +8312,9 @@ $('mList').addEventListener('click', async (e) => {
       return;
     const b = L.getBoundingClientRect();
     if (dr.py < b.top + 50)
-      L.scrollTop -= 24;
+      L.scrollTop -= 40;
     else if (dr.py > b.bottom - 50)
-      L.scrollTop += 24;
+      L.scrollTop += 40;
     upd();
   };
   L.addEventListener('pointerdown', e => {
