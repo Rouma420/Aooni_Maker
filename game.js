@@ -7149,7 +7149,7 @@ function oniShortest(o) {
     }
   }
   if (prev[e0] < 0)
-    return null;
+    return false; // たどり着けるルートがない（null は「調べられない／すでに同じマス」）
   let c = e0;
   while (prev[c] !== s0)
     c = prev[c];
@@ -7167,22 +7167,22 @@ function updateOnis() {
       continue;
     if (o.dh)
       o.dsT += STEP;
-    if (o.m !== 1) { // 追尾青鬼：16〜20秒に1回、4秒間だけプレイヤーを追わずにランダム移動
+    if (o.m !== 1) { // 追尾青鬼：36〜40秒に1回、4〜8秒間だけプレイヤーを追わずにランダム移動
       if (o.rw > 0)
         o.rw -= STEP;
       else {
         o.rwT = (o.rwT || 0) + STEP;
         if (!o.rwN)
-          o.rwN = 16000 + Math.random() * 4000;
+          o.rwN = 36000 + Math.random() * 4000;
         if (o.rwT >= o.rwN) {
           o.rwT = 0;
-          o.rwN = 16000 + Math.random() * 4000;
-          o.rw = 4000;
+          o.rwN = 36000 + Math.random() * 4000;
+          o.rw = 4000 + Math.random() * 4000;
         }
       }
     }
     if (!o.moving) {
-      let dashing = false;
+      let dashing = false, st0;
       const go = (a, b) => {
         o.tx += a;
         o.ty += b;
@@ -7228,9 +7228,8 @@ function updateOnis() {
             go(a, b);
         } // 向いている方向に歩き続ける（壁でふさがるとその場で待つ）
       }
-      else if (o.rw > 0) {
-        const fr = DIRS.filter(([a, b]) => oniFree(o, o.tx + a, o.ty + b)), back = DIRS[3 - o.face];
-        const op = fr.filter(([a, b]) => a !== back[0] || b !== back[1]), cand = op.length ? op : fr; // 行き止まり以外は、来た道へは戻らない
+      else if (o.rw > 0 || (st0 = oniShortest(o)) === false) { // ランダム移動の時間中、またはプレイヤーへたどり着けるルートがないとき（見つかるまで）
+        const cand = DIRS.filter(([a, b]) => oniFree(o, o.tx + a, o.ty + b)); // 来た道へ戻るのも含めて、進める方向からランダムに選ぶ
         if (cand.length) {
           const [a, b] = cand[Math.floor(Math.random() * cand.length)];
           go(a, b);
@@ -7239,7 +7238,7 @@ function updateOnis() {
       else {
         const dx = player.tx - o.tx, dy = player.ty - o.ty;
         let c = [];
-        const st = oniShortest(o);
+        const st = st0;
         if (st)
           c.push(st);
         else {
