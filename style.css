@@ -402,7 +402,7 @@ input[type=file] {
   display:flex;
   flex-direction:column;
   border:2px solid #fff;
-  background:radial-gradient(ellipse at 50% 45%,#237 0%,#237 15%,#000 55%);
+  background:radial-gradient(ellipse 44% 40% at 50% 50%,#007 0%,#007 45%,#000 100%);
   cursor:pointer;
   position:relative;
 }
@@ -486,7 +486,7 @@ input.dt {
   inset:0;
   z-index:0;
   overflow:visible;
-  background:radial-gradient(ellipse at 50% 45%,#237 0%,#237 15%,#000 55%);
+  background:radial-gradient(ellipse 44% 40% at 50% 50%,#007 0%,#007 45%,#000 100%);
 }
 .dart canvas {
   position:absolute;
