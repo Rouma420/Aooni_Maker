@@ -1934,3 +1934,8 @@ button.mimg {
   height:calc(54 * var(--u));
   font:var(--fw-b) calc(20 * var(--u)) system-ui,sans-serif;
 }
+
+/* 「＋ 新しいマップ」の縁どりは白 */
+#mNew {
+  border-color:#fff;
+}

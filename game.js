@@ -1112,6 +1112,7 @@ edMenuBtn.onclick = () => {
   if (edMenuOpen)
     return;
   edSub = '';
+  edScrollSub = null;
   renderEdMenu();
   setEdMenu(true);
 };
@@ -1128,7 +1129,16 @@ function wrapEdScroll() {
     m.insertBefore(t, m.firstChild);
   }
 }
+let edScrollSub = null; // 直前に描画したタブ（同じタブの再描画ならスクロール位置を保つ）
 function renderEdMenu() {
+  const oldSc = edMenuEl.querySelector(':scope > .sc'), keep = oldSc && edScrollSub === edSub ? oldSc.scrollTop : 0;
+  renderEdMenuInner();
+  edScrollSub = edSub;
+  const nsc = edMenuEl.querySelector(':scope > .sc');
+  if (nsc && keep)
+    nsc.scrollTop = keep; // ボタンを押して再描画しても、見ていた場所のまま
+}
+function renderEdMenuInner() {
   renderEdMenuBody();
   if (edSub === '') {
     wrapEdScroll();
