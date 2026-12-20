@@ -7167,6 +7167,20 @@ function updateOnis() {
       continue;
     if (o.dh)
       o.dsT += STEP;
+    if (o.m !== 1) { // 追尾青鬼：16〜20秒に1回、4秒間だけプレイヤーを追わずにランダム移動
+      if (o.rw > 0)
+        o.rw -= STEP;
+      else {
+        o.rwT = (o.rwT || 0) + STEP;
+        if (!o.rwN)
+          o.rwN = 16000 + Math.random() * 4000;
+        if (o.rwT >= o.rwN) {
+          o.rwT = 0;
+          o.rwN = 16000 + Math.random() * 4000;
+          o.rw = 4000;
+        }
+      }
+    }
     if (!o.moving) {
       let dashing = false;
       const go = (a, b) => {
@@ -7213,6 +7227,14 @@ function updateOnis() {
           if (oniFree(o, o.tx + a, o.ty + b))
             go(a, b);
         } // 向いている方向に歩き続ける（壁でふさがるとその場で待つ）
+      }
+      else if (o.rw > 0) {
+        const fr = DIRS.filter(([a, b]) => oniFree(o, o.tx + a, o.ty + b)), back = DIRS[3 - o.face];
+        const op = fr.filter(([a, b]) => a !== back[0] || b !== back[1]), cand = op.length ? op : fr; // 行き止まり以外は、来た道へは戻らない
+        if (cand.length) {
+          const [a, b] = cand[Math.floor(Math.random() * cand.length)];
+          go(a, b);
+        }
       }
       else {
         const dx = player.tx - o.tx, dy = player.ty - o.ty;
