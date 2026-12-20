@@ -1918,3 +1918,19 @@ button.mimg {
     0 0,
     calc(50% + 6 * var(--u) - .5px) 0;
 }
+
+/* ホーム画面の網目の線の色は #003 */
+#home {
+  background-image:
+    linear-gradient(rgba(0,0,51,.35) calc(3 * var(--u)),transparent calc(3 * var(--u))),
+    linear-gradient(90deg,rgba(0,0,51,.35) calc(3 * var(--u)),transparent calc(3 * var(--u))),
+    linear-gradient(#003 1px,transparent 1px),
+    linear-gradient(90deg,#003 1px,transparent 1px);
+}
+
+/* マップ一覧の「＋ 新しいマップ」は基本設定のボタンと同じ大きさ */
+#mNew {
+  width:min(calc(var(--sw) - 32 * var(--u)),calc(388 * var(--u)));
+  height:calc(54 * var(--u));
+  font:var(--fw-b) calc(20 * var(--u)) system-ui,sans-serif;
+}
