@@ -4223,8 +4223,27 @@ function art(s, big) {
   w.appendChild(c);
   return w;
 }
+// 図鑑：画面に映っているカードだけ画像を作り、外れたら外す（枚数が多くても重くならないように）
+let listIO = null;
 function renderList() {
   const st = gridEl.scrollTop;
+  if (listIO)
+    listIO.disconnect();
+  listIO = new IntersectionObserver(es => {
+    for (const en of es) {
+      const d = en.target;
+      if (en.isIntersecting) {
+        if (!d._art) {
+          d._art = art(d._s);
+          d.insertBefore(d._art, d.firstChild);
+        }
+      }
+      else if (d._art) {
+        d._art.remove();
+        d._art = null;
+      }
+    }
+  }, { root: gridEl, rootMargin: '150px 0px' });
   gridEl.innerHTML = '';
   let mh = 0;
   skins.forEach(s => {
@@ -4249,7 +4268,8 @@ function renderList() {
     d.className = 'card';
     d.dataset.i = i;
     d.oncontextmenu = e => e.preventDefault();
-    d.appendChild(art(s));
+    d._s = s;
+    listIO.observe(d); // 画像は、画面に映ったときに作る
     if ((s.cat === 'skin' && i === cur) || (s.cat === 'oni' && s === oniSk) || (s.cat === 'bullet' && s === dmSk)) {
       const u = document.createElement('div');
       u.className = 'use';
