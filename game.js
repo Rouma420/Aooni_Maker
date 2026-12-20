@@ -3758,7 +3758,7 @@ function drawEditor() {
     ctx.stroke();
     if (thickGrid) {
       ctx.lineWidth = 3 / z;
-      ctx.strokeStyle = 'rgba(255,255,255,.65)';
+      ctx.strokeStyle = '#000';
       ctx.beginPath();
       for (let x = Math.ceil(r.x0 / thickGrid) * thickGrid; x <= r.x1 + 1; x += thickGrid) {
         ctx.moveTo(x * TILE, r.y0 * TILE);
