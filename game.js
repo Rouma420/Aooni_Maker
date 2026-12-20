@@ -50,8 +50,8 @@ const player = { x: 0 * TILE + HALF, y: 0 * TILE + HALF, tx: 0, ty: 0, moving: f
 let slide = false, moveD = [0, 0]; // 氷の床：滑走中は操作不能
 let skin = null, sheet = null, mode = 'title', pset = { speed: 4, view: 11, flip: false, dark: false, dn: 9 };
 const START = 2, SNEAK = 3, ERASE = 4, GOAL = 5, GMAX = 64;
-const RMAX = 8, ROOM_COL = ['#f55', '#fa0', '#ee0', '#5e5', '#0ee', '#58f', '#c5f', '#f8c']; // 部屋：1〜8個、編集中は部屋ごとに色分け
-let rmSel = 1; // 部屋を編集で選択中の部屋番号
+const RMAX = 64; // 部屋：1〜64個
+let rmSel = 1, rmScroll = 0; // 部屋を編集で選択中の部屋番号と、番号の行のスクロール位置
 const GCOL = new Array(64).fill('#fff');
 let grpScroll = 0, jlScroll = 0;
 const SW_HOLD = 1000;
@@ -904,7 +904,7 @@ function renderEd() {
   else if (colMode) {
     const ch = document.createElement('div');
     ch.style.cssText = 'display:none;flex:1 0 100%;color:#8af;font:calc(13 * var(--u))/1.4 system-ui,sans-serif';
-    ch.textContent = { sneak: '△（' + LN(cl) + '）：キャラの足元がこのマスより上なら画像が手前、下なら後ろに表示されます', player: '', oni: '青鬼の当たり判定：✕の場所は青鬼が通れません', start: '', ostart: '', goal: 'ゴール：プレイヤーがこのマスに入るとクリアになります', ice: '滑るマス：乗ると止まれるまで滑り続け、その間は操作できません', wp: 'ワープマス：同じ番号のタイルに乗ると、同じ番号の別のタイルへ移動します（3つ以上は番号順に巡回）。青鬼・石像もワープ。プレイ中は透明', rm: '部屋：番号（1〜8）を選んで、○で部屋にするマスを塗り、✕で外します。プレイ中は、プレイヤーがいる部屋（○の部分）だけが表示され、他の部分は表示されません', sl: '減速：プレイヤーがこのマスの上にいる間、移動速度が50%遅くなります（プレイ中は透明）', dt: '死ぬマス：プレイ中は透明。プレイヤーが乗ると死亡します（編集中は赤く表示）', vn: '消えるマス：プレイ中は透明。青鬼がこのマスに入ると消えます（編集中は紫で表示）', sw: 'スイッチ：通れないマス。隣から1秒押し続けると、同じ番号の牢屋がすべて開閉します', jl: '牢屋：閉じている間は、プレイヤーも青鬼も通れません' }[colMode];
+    ch.textContent = { sneak: '△（' + LN(cl) + '）：キャラの足元がこのマスより上なら画像が手前、下なら後ろに表示されます', player: '', oni: '青鬼の当たり判定：✕の場所は青鬼が通れません', start: '', ostart: '', goal: 'ゴール：プレイヤーがこのマスに入るとクリアになります', ice: '滑るマス：乗ると止まれるまで滑り続け、その間は操作できません', wp: 'ワープマス：同じ番号のタイルに乗ると、同じ番号の別のタイルへ移動します（3つ以上は番号順に巡回）。青鬼・石像もワープ。プレイ中は透明', rm: '部屋：番号（1〜64）を選んで、○で部屋にするマスを塗り、✕で外します。プレイ中は、プレイヤーがいる部屋（○の部分）だけが表示され、他の部分（キャラ・青鬼・マップ）は表示されません。弾幕は表示されます', sl: '減速：プレイヤーがこのマスの上にいる間、移動速度が50%遅くなります（プレイ中は透明）', dt: '死ぬマス：プレイ中は透明。プレイヤーが乗ると死亡します（編集中は赤く表示）', vn: '消えるマス：プレイ中は透明。青鬼がこのマスに入ると消えます（編集中は紫で表示）', sw: 'スイッチ：通れないマス。隣から1秒押し続けると、同じ番号の牢屋がすべて開閉します', jl: '牢屋：閉じている間は、プレイヤーも青鬼も通れません' }[colMode];
     const nm = document.createElement('div');
     nm.style.cssText = 'flex:1 0 100%;box-sizing:border-box;text-align:center;color:#8af;font:var(--fw-b) calc(34 * var(--u)) system-ui,sans-serif;margin-bottom:calc(18 * var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
     nm.textContent = { sneak: '前後を選ぶ', player: '当たり判定', oni: '当たり判定', start: 'スポーン位置を編集', ostart: 'スポーン位置', rm: '部屋を編集', goal: 'ゴール', ice: '滑るマス', wp: 'ワープマス', sl: '減速', dt: '死ぬマス', vn: '青鬼が消えるマス', sw: swKind === 'pp' ? '感圧板' : 'スイッチ', jl: '牢屋', st: '石像', pat: '青鬼の動き', jz: '牢屋の前後' }[colMode] || '';
@@ -930,10 +930,16 @@ function renderEd() {
         rb.style.flex = 'none';
         rb.style.minWidth = 'calc(56 * var(--u))';
         rb.style.padding = '0 calc(6 * var(--u))';
-        rb.style.color = ROOM_COL[g - 1];
         rg.appendChild(rb);
       }
+      rg.onscroll = () => {
+        rmScroll = rg.scrollLeft;
+      };
       ed.appendChild(rg);
+      rg.scrollLeft = rmScroll;
+      requestAnimationFrame(() => {
+        rg.scrollLeft = rmScroll;
+      });
     }
     if (colMode === 'sw' || colMode === 'jl' || colMode === 'wp')
     {
@@ -3460,12 +3466,6 @@ function drawSwJl(r, edit, pass) {
       ctx.strokeRect(px + 1.5, py + 1.5, T - 3, T - 3);
       label('死', px + h, py + h, .4);
     });
-  if (edit && colMode === 'rm' && rooms.size)
-    eachIn(rooms, r, (x, y, key, n) => {
-      const px = x * T, py = y * T;
-      ov(px, py, ROOM_COL[n - 1]);
-      label(String(n), px + h, py + h, .5);
-    });
   if (edit && slows.size)
     eachIn(slows, r, (x, y) => {
       const px = x * T, py = y * T;
@@ -3697,6 +3697,27 @@ function drawEditor() {
     ovr(starts, '#f00');
     ovr(onis, '#00f');
     ovr(goals, '#0f0');
+    if (colMode === 'rm' && rooms.size) { // 部屋（○）：マップ画像より手前に、番号つきで表示
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      eachIn(rooms, r, (x, y, key, n) => {
+        const px = x * T, py = y * T;
+        ctx.globalAlpha = .25;
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(px, py, T, T);
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#fff';
+        ctx.strokeRect(px + 1.5, py + 1.5, T - 3, T - 3);
+        ctx.font = '700 ' + Math.round(T * (n > 9 ? .4 : .5)) + 'px system-ui,sans-serif';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#000';
+        ctx.strokeText(String(n), px + T / 2, py + T / 2);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(String(n), px + T / 2, py + T / 2);
+      });
+    }
   }
   const sV = colMode === 'sneak' || showCol, pV = colMode === 'player' || showPcol, oV = colMode === 'oni' || showOcol;
   if (sV || pV || oV || colMode === 'start' || colMode === 'ostart' || colMode === 'jz') {
@@ -7564,12 +7585,10 @@ function toggleHb() {
 // ==========================================================
 
 // 部屋：プレイヤーがいる部屋（○の部分）だけを表示し、他の部分は黒で隠す（部屋の外にいるときは通常どおり全体を表示）
-function hideOtherRooms(r) {
-  if (!rooms.size)
-    return;
-  const n = rooms.get(ckey(Math.floor(player.x / TILE), Math.floor(player.y / TILE)));
-  if (n === undefined)
-    return;
+function curRoom() {
+  return rooms.size ? rooms.get(ckey(Math.floor(player.x / TILE), Math.floor(player.y / TILE))) : undefined;
+}
+function hideOtherRooms(r, n) {
   ctx.fillStyle = '#000';
   ctx.beginPath();
   for (let y = r.y0; y <= r.y1; y++) {
@@ -7621,14 +7640,19 @@ function draw() {
           drawOni(Math.round(o.x - HALF), yy, 1, o, o.k);
         } });
     }
+  const room = curRoom(); // いる部屋（○）があるときは、その部屋以外を隠す。弾幕だけは隠した上から描く
   drawScene(r, false, chars);
-  drawBullets(camX, camY);
+  if (room === undefined)
+    drawBullets(camX, camY);
   drawStrikes(camX, camY, false);
   drawLayers(UNDER, LMAX - 1, false, 'all', r);
   topOn.sort((a, b) => a.foot - b.foot).forEach(h => h.draw());
   drawHitboxes();
   drawPlayerName();
-  hideOtherRooms(r);
+  if (room !== undefined) {
+    hideOtherRooms(r, room);
+    drawBullets(camX, camY);
+  }
   ctx.restore();
   if (pset.dark && !readyOn) {
     const dx = player.x - camX, dy = player.y - camY;
