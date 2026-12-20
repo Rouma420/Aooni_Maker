@@ -1906,3 +1906,6 @@ button.mimg {
   background:#61e;
   border-radius:0 calc(36 * var(--u)) calc(36 * var(--u)) 0;
 }
+
+/* ホームのキャラの円盤：スポットライトが円盤の外にも描けるようにする */
+#hSkin svg { overflow:visible; }
