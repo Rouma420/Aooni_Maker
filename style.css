@@ -1878,3 +1878,31 @@ button.mimg {
 #hTitle {
   background:#000;
 }
+
+/* タイトル・ホームの設定ボタンは不透明 */
+#tSet,
+#hSet {
+  background:rgb(0,0,20);
+}
+
+/* ホーム画面の「作る」「遊ぶ」：白い縁どり付きの左右ふたつのカプセル型 */
+.hSplit {
+  gap:calc(4 * var(--u));
+  border:0;
+  border-radius:0;
+  overflow:visible;
+  background:transparent;
+}
+.hSplit button {
+  box-sizing:border-box;
+  height:calc(72 * var(--u));
+  border:2px solid #fff;
+}
+#hEdit {
+  background:#189;
+  border-radius:calc(36 * var(--u)) 0 0 calc(36 * var(--u));
+}
+#hPlay {
+  background:#61e;
+  border-radius:0 calc(36 * var(--u)) calc(36 * var(--u)) 0;
+}
