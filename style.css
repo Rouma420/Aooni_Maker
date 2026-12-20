@@ -1872,3 +1872,9 @@ button.mimg {
   width:calc(30 * var(--u));
   height:calc(30 * var(--u));
 }
+
+/* ホーム画面の名前・称号ボタンの背景は不透明 */
+#hName,
+#hTitle {
+  background:#000;
+}

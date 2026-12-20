@@ -5551,7 +5551,10 @@ function updateCore() {
     if (!dx && !dy)
       p.anim = 0;
     if (dx || dy) {
-      p.face = dy > 0 ? 0 : dx < 0 ? 1 : dx > 0 ? 2 : 3;
+      const nf = dy > 0 ? 0 : dx < 0 ? 1 : dx > 0 ? 2 : 3;
+      if (nf !== p.face)
+        p.anim = 0; // 向きが変わったらアニメーションを最初から再生
+      p.face = nf;
       const nx = p.tx + dx, ny = p.ty + dy;
       if (isPassable(nx, ny)) {
         p.tx = nx;
@@ -7128,7 +7131,10 @@ function updateOnis() {
       const go = (a, b) => {
         o.tx += a;
         o.ty += b;
-        o.face = b > 0 ? 0 : a < 0 ? 1 : a > 0 ? 2 : 3;
+        const nf = b > 0 ? 0 : a < 0 ? 1 : a > 0 ? 2 : 3;
+        if (nf !== o.face)
+          o.anim = 0; // 向きが変わったらアニメーションを最初から再生
+        o.face = nf;
         o.moving = true;
         o.fast = dashing;
       };
