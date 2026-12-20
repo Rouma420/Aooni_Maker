@@ -1086,7 +1086,13 @@ function renderEd() {
 }
 let edMenuOpen = false, edSub = '';
 const edMenuEl = $('edMenu'), edMenuBtn = $('edMenuBtn');
-function setEdMenu(o) {
+let edMenuScroll = 0, edMenuScrollSub = null; // 「〇〇を編集」でメニューを閉じたときの位置（完了で戻すため）
+function setEdMenu(o, keep) {
+  const sc0 = edMenuEl.querySelector(':scope > .sc');
+  if (!o && edMenuOpen && sc0) {
+    edMenuScroll = sc0.scrollTop;
+    edMenuScrollSub = edSub;
+  }
   if (!o) {
     try {
       if (isPrevMenu()) {
@@ -1101,6 +1107,11 @@ function setEdMenu(o) {
   edMenuOpen = o;
   edMenuEl.classList.toggle('open', o);
   $('edMenuBg').classList.toggle('open', o);
+  if (o && keep && edMenuScrollSub === edSub) {
+    const sc1 = edMenuEl.querySelector(':scope > .sc');
+    if (sc1)
+      sc1.scrollTop = edMenuScroll; // 完了で戻ったときは、元々見ていた場所へ
+  }
 }
 edMenuBtn.onclick = () => {
   if (menu.classList.contains('open')) {
@@ -2235,7 +2246,7 @@ edDone.onclick = () => {
     msg2('');
     setPan(false);
     renderEd();
-    setEdMenu(true);
+    setEdMenu(true, true);
     return;
   }
   endStroke();
@@ -2244,7 +2255,7 @@ edDone.onclick = () => {
   setPan(false);
   renderEd();
   saveMap();
-  setEdMenu(true);
+  setEdMenu(true, true);
 };
 // ==========================================================
 // マップ：シリアライズ
