@@ -7192,10 +7192,15 @@ function updateOnis() {
       };
       if (o.dsh > 0)
         dashGo();
-      else if (o.dh && o.dsT >= 4000) {
-        o.dsT = 0;
-        o.dsh = 4; // 4秒に1回、向いている方向へ4マス先まで8倍速で突進
-        dashGo();
+      else if (o.dh) {
+        if (!o.dsN)
+          o.dsN = 4000 + Math.random() * 4000; // 次の加速までの時間：4〜8秒のランダム
+        if (o.dsT >= o.dsN) {
+          o.dsT = 0;
+          o.dsN = 4000 + Math.random() * 4000;
+          o.dsh = 4; // 4〜8秒に1回、向いている方向へ4マス先まで4倍速で突進
+          dashGo();
+        }
       }
       if (o.moving) {
       }
@@ -7238,7 +7243,7 @@ function updateOnis() {
     }
     if (o.moving) {
       const gx = o.tx * TILE + HALF, gy = o.ty * TILE + HALF;
-      const sp2 = o.s * (o.fast ? 8 : 1);
+      const sp2 = o.s * (o.fast ? 4 : 1);
       o.x += Math.sign(gx - o.x) * Math.min(sp2, Math.abs(gx - o.x));
       o.y += Math.sign(gy - o.y) * Math.min(sp2, Math.abs(gy - o.y));
       o.anim += STEP;
