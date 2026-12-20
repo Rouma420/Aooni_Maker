@@ -1909,3 +1909,12 @@ button.mimg {
 
 /* ホームのキャラの円盤：スポットライトが円盤の外にも描けるようにする */
 #hSkin svg { overflow:visible; }
+
+/* ホーム画面の網目：中央の縦線を基準に、左右対称に並べる */
+#home {
+  background-position:
+    0 -1px,
+    calc(50% + 4.5 * var(--u)) 0,
+    0 0,
+    calc(50% + 6 * var(--u) - .5px) 0;
+}
