@@ -7589,8 +7589,8 @@ function curRoom() {
   return rooms.size ? rooms.get(ckey(Math.floor(player.x / TILE), Math.floor(player.y / TILE))) : undefined;
 }
 function hideOtherRooms(r, n) {
+  const p = new Path2D();
   ctx.fillStyle = '#000';
-  ctx.beginPath();
   for (let y = r.y0; y <= r.y1; y++) {
     let x0 = null;
     for (let x = r.x0; x <= r.x1 + 1; x++) {
@@ -7598,12 +7598,13 @@ function hideOtherRooms(r, n) {
       if (hid && x0 === null)
         x0 = x;
       else if (!hid && x0 !== null) {
-        ctx.rect(x0 * TILE, y * TILE, (x - x0) * TILE, TILE);
+        p.rect(x0 * TILE, y * TILE, (x - x0) * TILE, TILE);
         x0 = null;
       }
     }
   }
-  ctx.fill();
+  ctx.fill(p);
+  return p;
 }
 function draw() {
   if (mode === 'title' || mode === 'home' || mode === 'maps')
@@ -7622,11 +7623,14 @@ function draw() {
   drawLayers(0, UNDER - 1, false, 'normal', r);
   drawStrikes(camX, camY, true);
   drawSwJl(r, false);
+  const room = curRoom(); // いる部屋（○）があるときは、その部屋以外のマップを隠す。キャラ・青鬼は隠したマスよりも手前、他の部屋にいる本体は非表示
   const topOn = [], chars = [];
   (wallPass ? topOn : chars).push({ foot: player.y + HALF, draw: () => (caught && deadStart ? drawFallen : drawPlayer)(Math.round(player.x - HALF), Math.round(player.y - HALF)) });
   if (!readyOn)
     for (const o of onisRt) {
       if (oniT < o.at)
+        continue;
+      if (room !== undefined && rooms.get(ckey(Math.floor(o.x / TILE), Math.floor(o.y / TILE))) !== room)
         continue;
       (o.w ? topOn : chars).push({ foot: o.y + HALF, draw: () => {
           const fy = Math.round(o.y - HALF);
@@ -7640,7 +7644,7 @@ function draw() {
           drawOni(Math.round(o.x - HALF), yy, 1, o, o.k);
         } });
     }
-  const room = curRoom(); // いる部屋（○）があるときは、その部屋以外を隠す。弾幕だけは隠した上から描く
+  const vis = [...topOn, ...chars]; // 隠したマスの上に描き直すキャラ・青鬼
   drawScene(r, false, chars);
   if (room === undefined)
     drawBullets(camX, camY);
@@ -7650,7 +7654,12 @@ function draw() {
   drawHitboxes();
   drawPlayerName();
   if (room !== undefined) {
-    hideOtherRooms(r, room);
+    const hp = hideOtherRooms(r, room);
+    ctx.save();
+    ctx.clip(hp); // 隠したマスの上にだけ、キャラ・青鬼を手前に描き直す
+    vis.sort((a, b) => a.foot - b.foot).forEach(h => h.draw());
+    drawPlayerName();
+    ctx.restore();
     drawBullets(camX, camY);
   }
   ctx.restore();
