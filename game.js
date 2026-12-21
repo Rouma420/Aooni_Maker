@@ -7585,8 +7585,13 @@ function toggleHb() {
 // ==========================================================
 
 // 部屋：プレイヤーがいる部屋（○の部分）だけを表示し、他の部分は黒で隠す（部屋の外にいるときは通常どおり全体を表示）
+// 部屋の判定：マスの中心に着くまでは、出発したマスにいるものとして扱う（少し入っただけでは切り替わらない）
+function roomKey(e) {
+  const dx = Math.sign(e.tx * TILE + HALF - e.x), dy = Math.sign(e.ty * TILE + HALF - e.y);
+  return ckey(e.tx - dx, e.ty - dy);
+}
 function curRoom() {
-  return rooms.size ? rooms.get(ckey(Math.floor(player.x / TILE), Math.floor(player.y / TILE))) : undefined;
+  return rooms.size ? rooms.get(roomKey(player)) : undefined;
 }
 function hideOtherRooms(r, n) {
   const p = new Path2D();
@@ -7630,7 +7635,7 @@ function draw() {
     for (const o of onisRt) {
       if (oniT < o.at)
         continue;
-      if (room !== undefined && rooms.get(ckey(Math.floor(o.x / TILE), Math.floor(o.y / TILE))) !== room)
+      if (room !== undefined && rooms.get(roomKey(o)) !== room)
         continue;
       (o.w ? topOn : chars).push({ foot: o.y + HALF, draw: () => {
           const fy = Math.round(o.y - HALF);
