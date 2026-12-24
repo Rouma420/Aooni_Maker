@@ -10,6 +10,7 @@ window.IMAGE_LIST = {
   enemy: [
     { file: '青鬼.png', charaSize: 1, imageSize: 1 },
     { file: 'フワッティー.png', charaSize: 1, imageSize: 1 },
+    { file: 'スクワット鬼.png', charaSize: 1, imageSize: 1 },
     { file: 'クラゲ鬼.png', charaSize: 1, imageSize: 1.5 },
     { file: '百目鬼.png', charaSize: 1.5, imageSize: 1.5 },
     { file: '歪曲鬼.png', charaSize: 1, imageSize: 1 },
