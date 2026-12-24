@@ -1,7 +1,52 @@
-// フォルダに入れた画像のファイル名をここに書く
-// 例: chara: ['ひろし.png', 'たけし.png'],
+// 画像ごとに数値を変える（1、1.5、2 のどれか）
+// charaSize: キャラの大きさ / imageSize: 画像の大きさ
 window.IMAGE_LIST = {
-  chara: ['ひろし.png', 'たけし.png', '卓郎.png', '美香.png'],
-  enemy: ['青鬼.png', 'フワッティー.png', 'スクワット鬼.png', 'クラゲ鬼.png', '百目鬼.png', '歪曲鬼.png', '牙鬼.png', 'ナメクジ鬼.png', 'ヒカキン鬼.png', 'ひろし鬼.png', 'たけし鬼.png', '卓郎鬼.png', '美香鬼.png', '先生鬼.png', '校長鬼.png', '金髪鬼.png', 'ミニ鬼.png', 'ブクブク鬼.png', 'ガリガリ鬼.png', '包帯鬼.png', 'コウモリ鬼.png', 'ナス鬼.png', '額縁鬼.png', 'クモ鬼.png', '氷鬼.png', '原住民鬼.png', '海賊鬼.png', 'ゾンビ鬼.png', '操り人形鬼.png', 'ピエロ鬼(白色).png', 'ピエロ鬼(黒色).png', 'ピエロ鬼(灰色).png', 'ピエロ鬼.png', '千手観音鬼.png', 'ちとせ鬼.png', '巨大クモ鬼.png', '樹木鬼.png', 'ガリガリゾンビ鬼.png', 'アオガミ様.png'],
+  chara: [
+    { file: 'ひろし.png', charaSize: 1, imageSize: 1 },
+    { file: 'たけし.png', charaSize: 1, imageSize: 1 },
+    { file: '卓郎.png', charaSize: 1, imageSize: 1 },
+    { file: '美香.png', charaSize: 1, imageSize: 1 }
+  ],
+  enemy: [
+    { file: '青鬼.png', charaSize: 1, imageSize: 1 },
+    { file: 'フワッティー.png', charaSize: 1, imageSize: 1 },
+    { file: 'スクワット鬼.png', charaSize: 1, imageSize: 1.5 },
+    { file: 'クラゲ鬼.png', charaSize: 1, imageSize: 1.5 },
+    { file: '百目鬼.png', charaSize: 1.5, imageSize: 1.5 },
+    { file: '歪曲鬼.png', charaSize: 1, imageSize: 1 },
+    { file: '牙鬼.png', charaSize: 1, imageSize: 1 },
+    { file: 'ナメクジ鬼.png', charaSize: 1, imageSize: 2 },
+    { file: 'ヒカキン鬼.png', charaSize: 1, imageSize: 1 },
+    { file: 'ひろし鬼.png', charaSize: 1, imageSize: 1 },
+    { file: 'たけし鬼.png', charaSize: 1, imageSize: 1 },
+    { file: '卓郎鬼.png', charaSize: 1, imageSize: 1 },
+    { file: '美香鬼.png', charaSize: 1, imageSize: 1 },
+    { file: '先生鬼.png', charaSize: 1, imageSize: 1 },
+    { file: '校長鬼.png', charaSize: 1, imageSize: 1 },
+    { file: '金髪鬼.png', charaSize: 1, imageSize: 1 },
+    { file: 'ミニ鬼.png', charaSize: 1, imageSize: 1 },
+    { file: 'ブクブク鬼.png', charaSize: 1, imageSize: 1 },
+    { file: 'ガリガリ鬼.png', charaSize: 1, imageSize: 1 },
+    { file: '包帯鬼.png', charaSize: 1, imageSize: 1 },
+    { file: 'コウモリ鬼.png', charaSize: 1, imageSize: 1.5 },
+    { file: 'ナス鬼.png', charaSize: 1, imageSize: 1 },
+    { file: '額縁鬼.png', charaSize: 1, imageSize: 1 },
+    { file: 'クモ鬼.png', charaSize: 1, imageSize: 1.5 },
+    { file: '氷鬼.png', charaSize: 1, imageSize: 1 },
+    { file: '原住民鬼.png', charaSize: 1, imageSize: 2 },
+    { file: '海賊鬼.png', charaSize: 1, imageSize: 2 },
+    { file: 'ゾンビ鬼.png', charaSize: 1, imageSize: 1 },
+    { file: '操り人形鬼.png', charaSize: 1, imageSize: 1.5 },
+    { file: 'ピエロ鬼(白色).png', charaSize: 1, imageSize: 2 },
+    { file: 'ピエロ鬼(黒色).png', charaSize: 1, imageSize: 2 },
+    { file: 'ピエロ鬼(灰色).png', charaSize: 1, imageSize: 2 },
+    { file: 'ピエロ鬼.png', charaSize: 1, imageSize: 2 },
+    { file: '千手観音鬼.png', charaSize: 1, imageSize: 2 },
+    { file: 'ちとせ鬼.png', charaSize: 1, imageSize: 1 },
+    { file: '巨大クモ鬼.png', charaSize: 1.5, imageSize: 1.5 },
+    { file: '樹木鬼.png', charaSize: 1, imageSize: 1 },
+    { file: 'ガリガリゾンビ鬼.png', charaSize: 1, imageSize: 2 },
+    { file: 'アオガミ様.png', charaSize: 1.5, imageSize: 1.5 }
+  ],
   bullet: []
 };
