@@ -10,7 +10,7 @@ window.IMAGE_LIST = {
   enemy: [
     { file: '青鬼.png', charaSize: 1, imageSize: 1 },
     { file: 'フワッティー.png', charaSize: 1, imageSize: 1 },
-    { file: 'スクワット鬼.png', charaSize: 1, imageSize: 1 },
+    { file: 'スクワット鬼.png', charaSize: 1, imageSize: 1.5 },
     { file: 'クラゲ鬼.png', charaSize: 1, imageSize: 1.5 },
     { file: '百目鬼.png', charaSize: 1.5, imageSize: 1.5 },
     { file: '歪曲鬼.png', charaSize: 1, imageSize: 1 },
@@ -44,7 +44,7 @@ window.IMAGE_LIST = {
     { file: '千手観音鬼.png', charaSize: 1, imageSize: 2 },
     { file: 'ちとせ鬼.png', charaSize: 1, imageSize: 1 },
     { file: '巨大クモ鬼.png', charaSize: 1.5, imageSize: 1.5 },
-    { file: '樹木鬼.png', charaSize: 1, imageSize: 1 },
+    { file: '樹木鬼.png', charaSize: 1.5, imageSize: 1.5 },
     { file: 'ガリガリゾンビ鬼.png', charaSize: 1, imageSize: 2 },
     { file: 'アオガミ様.png', charaSize: 1.5, imageSize: 1.5 },
     { file: '鉄球.png', charaSize: 1, imageSize: 1 },
@@ -73,7 +73,13 @@ window.IMAGE_LIST = {
     { file: '風神鬼.png', charaSize: 1, imageSize: 1 },
     { file: '激怒風神鬼.png', charaSize: 1, imageSize: 1 },
     { file: '太陽神鬼.png', charaSize: 1, imageSize: 1 },
-    { file: '激怒太陽神鬼.png', charaSize: 1, imageSize: 1 }
+    { file: '激怒太陽神鬼.png', charaSize: 1, imageSize: 1 },
+    { file: 'ドデカ青鬼.png', charaSize: 1, imageSize: 1 },
+    { file: 'ドデカひろし.png', charaSize: 1, imageSize: 1 },
+    { file: 'ドデカ豆まきひろし.png', charaSize: 1, imageSize: 1 },
+    { file: 'ドデカ豆まきたけし.png', charaSize: 1, imageSize: 1 },
+    { file: 'ドデカ豆まき卓郎.png', charaSize: 1, imageSize: 1 },
+    { file: 'ドデカ豆まき美香.png', charaSize: 1, imageSize: 1 }
   ],
   bullet: []
 };
