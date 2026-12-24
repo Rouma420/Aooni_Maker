@@ -2,6 +2,6 @@
 // 例: chara: ['ひろし.png', 'たけし.png'],
 window.IMAGE_LIST = {
   chara: ['ひろし.png', 'たけし.png', '卓郎.png', '美香.png'],
-  enemy: ['青鬼.png', 'フワッティー.png', 'スクワット鬼.png', 'クラゲ鬼.png', '百目鬼.png', '歪曲鬼.png', '牙鬼.png', 'ナメクジ鬼.png'],
+  enemy: ['青鬼.png', 'フワッティー.png', 'スクワット鬼.png', 'クラゲ鬼.png', '百目鬼.png', '歪曲鬼.png', '牙鬼.png', 'ナメクジ鬼.png', 'ヒカキン鬼.png', 'ひろし鬼.png', 'たけし鬼.png', '卓郎鬼.png', '美香鬼.png', '先生鬼.png', '校長鬼.png', '金髪鬼.png', 'ミニ鬼.png', 'ブクブク鬼.png', 'ガリガリ鬼.png', '包帯鬼.png', 'コウモリ鬼.png', 'ナス鬼.png', '額縁鬼.png', 'クモ鬼.png', '氷鬼.png', '原住民鬼.png', '海賊鬼.png', 'ゾンビ鬼.png', '操り人形鬼.png', 'ピエロ鬼(白色).png', 'ピエロ鬼(黒色).png', 'ピエロ鬼(灰色).png', 'ピエロ鬼.png', '千手観音鬼.png', 'ちとせ鬼.png', '巨大クモ鬼.png', '樹木鬼.png', 'ガリガリゾンビ鬼.png', 'アオガミ様.png'],
   bullet: []
 };
