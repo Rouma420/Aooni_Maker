@@ -2,5 +2,5 @@
 
 /* 一覧：右側のスクロールバー。左右の余白を同じにして枠を中央に */
 .main{gap:calc(6 * var(--u));padding:0 calc(10 * var(--u)) 0 calc(30 * var(--u))}
-#sbar{flex:none;width:calc(14 * var(--u));background:#2b2b2b;border-radius:99px;touch-action:none;cursor:pointer}
-#sbar div{background:#9a9a9a;border-radius:99px}
+#sbar{flex:none;width:calc(14 * var(--u));background:#333;touch-action:none;cursor:pointer}
+#sbar div{background:#666}
