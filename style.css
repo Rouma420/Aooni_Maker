@@ -7,3 +7,5 @@
 /* スキン詳細の枠を基本設定と同じ大きさに */
 #detail{--u:calc(var(--sw,390px) / 390);padding:calc(10 * var(--u));background:#0009}
 #detail .dlg{width:100%;height:min(calc(524 * var(--u)),100%);flex:none;background:#000;gap:calc(10 * var(--u));padding:calc(14 * var(--u)) calc(24 * var(--u)) calc(28 * var(--u))}
+/* 詳細画面の上に開く設定は、背景を重ねて暗くしない */
+#dtSet{background:transparent}
