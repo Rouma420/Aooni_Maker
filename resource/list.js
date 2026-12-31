@@ -1,3 +1,5 @@
+// 画像ごとに数値を変える（1、1.5、2 のどれか）
+// charaSize: キャラの大きさ / imageSize: 画像の大きさ
 window.IMAGE_LIST = {
   chara: [
     { file: 'ひろし.png', charaSize: 1, imageSize: 1 },
@@ -302,5 +304,35 @@ window.IMAGE_LIST = {
     { file: 'maptips_181.png' },
     { file: 'maptips_hideseek.png' },
     { file: 'maptips_tutorial.png' }
+  ],
+  gimmick: [
+    { file: 'gimmick_switch_red.png' },
+    { file: 'gimmick_pressureplate.png' },
+    { file: 'gimmick_prison_door_2.png' },
+    { file: 'gimmick_prison_door_1.png' },
+    { file: 'gimmick_prison_door_0.png' },
+    { file: 'gimmick_statue.png' }
+  ],
+  movie: [
+    { file: 'movie_title_main.mp4' }
+  ],
+  bgm: [
+    { file: 'bgm_home_main.mp3' },
+    { file: 'bgm_edit_main.mp3' },
+    { file: 'bgm_play_tower.mp3' },
+    { file: 'bgm_enemy.mp3' },
+    { file: 'bgm_doll.mp3' },
+    { file: 'bgm_god.mp3' }
+  ],
+  se: [
+    { file: 'se_button.mp3' },
+    { file: 'se_door.mp3' },
+    { file: 'se_move_shelf.mp3' },
+    { file: 'se_prison_door.mp3' },
+    { file: 'se_gameover.mp3' },
+    { file: 'se_count_down.mp3' },
+    { file: 'se_count_start.mp3' },
+    { file: 'se_win.mp3' },
+    { file: 'se_win_result.mp3' }
   ]
 };
