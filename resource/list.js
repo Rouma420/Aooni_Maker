@@ -319,7 +319,7 @@ window.IMAGE_LIST = {
   bgm: [
     { file: 'bgm_home_main.mp3' },
     { file: 'bgm_edit_main.mp3' },
-    { file: 'bgm_play_tower.mp3' },
+    { file: 'bgm_tower_main.mp3' },
     { file: 'bgm_enemy.mp3' },
     { file: 'bgm_doll.mp3' },
     { file: 'bgm_god.mp3' }
