@@ -332,5 +332,21 @@ window.IMAGE_LIST = {
     { file: 'se_count_start.mp3' },
     { file: 'se_win.mp3' },
     { file: 'se_win_result.mp3' }
+  ],
+  edit_bgm: [
+    { file: 'bgm_tower_boss.mp3' },
+    { file: 'bgm_tower_boss_ex.mp3' },
+    { file: 'bgm_tower_final_boss.mp3' }
+  ],
+  edit_se: [
+    { file: 'se_bullet.mp3' },
+    { file: 'se_bullet_1.mp3' },
+    { file: 'se_bullet_2.mp3' },
+    { file: 'se_bullet_3.mp3' },
+    { file: 'se_bullet_4.mp3' },
+    { file: 'se_thunder.mp3' },
+    { file: 'se_thunder_1.mp3' },
+    { file: 'se_thunder_2.mp3' },
+    { file: 'se_thunder_3.mp3' }
   ]
 };
