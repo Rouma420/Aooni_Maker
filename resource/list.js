@@ -301,9 +301,7 @@ window.IMAGE_LIST = {
     { file: 'maptips_178.png' },
     { file: 'maptips_179.png' },
     { file: 'maptips_180.png' },
-    { file: 'maptips_181.png' },
-    { file: 'maptips_hideseek.png' },
-    { file: 'maptips_tutorial.png' }
+    { file: 'maptips_181.png' }
   ],
   gimmick: [
     { file: 'gimmick_switch_red.png' },
