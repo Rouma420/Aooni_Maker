@@ -334,19 +334,19 @@ window.IMAGE_LIST = {
     { file: 'se_win_result.mp3' }
   ],
   bgm_boss: [
-    { file: 'bgm_tower_boss.mp3' },
-    { file: 'bgm_tower_boss_ex.mp3' },
-    { file: 'bgm_tower_final_boss.mp3' }
+    { file: '青の試練ボス.mp3' },
+    { file: '青の試練隠しボス.mp3' },
+    { file: '青の試練ラスボス.mp3' }
   ],
   se_bullet: [
-    { file: 'se_bullet.mp3' },
-    { file: 'se_bullet_1.mp3' },
-    { file: 'se_bullet_2.mp3' },
-    { file: 'se_bullet_3.mp3' }
+    { file: '雷弾幕.mp3' },
+    { file: '火弾幕.mp3' },
+    { file: '水弾幕mp3' },
+    { file: '糞弾幕.mp3' }
   ],
   se_thunder: [
-    { file: 'se_thunder.mp3' },
-    { file: 'se_thunder_1.mp3' },
-    { file: 'se_thunder_2.mp3' }
+    { file: '雷.mp3' },
+    { file: '火雷.mp3' },
+    { file: '水雷.mp3' }
   ]
 };
