@@ -335,13 +335,13 @@ window.IMAGE_LIST = {
   ],
   bgm_boss: [
     { file: '青の試練ボス.mp3' },
-    { file: '青の試練隠しボス.mp3' },
+    { file: '青の試練裏ボス.mp3' },
     { file: '青の試練ラスボス.mp3' }
   ],
   se_bullet: [
     { file: '雷弾幕.mp3' },
     { file: '火弾幕.mp3' },
-    { file: '水弾幕mp3' },
+    { file: '水弾幕.mp3' },
     { file: '糞弾幕.mp3' }
   ],
   se_thunder: [
