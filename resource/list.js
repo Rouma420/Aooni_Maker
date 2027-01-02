@@ -49,6 +49,7 @@ window.IMAGE_LIST = {
     { file: 'アオガミ様.png', charaSize: 1.5, imageSize: 1.5 },
     { file: '鉄球.png', charaSize: 1, imageSize: 1 },
     { file: '巡回鬼.png', charaSize: 1, imageSize: 2 },
+    { file: '巡回鬼(追跡).png', charaSize: 1, imageSize: 2 },
     { file: '財宝鬼.png', charaSize: 1, imageSize: 1 },
     { file: '魔王鬼.png', charaSize: 2, imageSize: 1.5 },
     { file: '魔王鬼亜種.png', charaSize: 2, imageSize: 1.5 },
@@ -162,7 +163,7 @@ window.IMAGE_LIST = {
     { file: '神主鬼.png', charaSize: 1, imageSize: 1 },
     { file: '天道鬼.png', charaSize: 1, imageSize: 2 },
     { file: '細菌鬼.png', charaSize: 1, imageSize: 2 },
-    { file: 'ゴールキーパー鬼.png', charaSize: 1, imageSize: 2 },
+    { file: 'ゴールキーパー鬼.png', charaSize: 1, imageSize: 1 },
     { file: '貴族鬼.png', charaSize: 1, imageSize: 1 }
   ],
   bullet: [
